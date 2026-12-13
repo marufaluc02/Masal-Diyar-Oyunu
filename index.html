@@ -3,144 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Masal Diyarı">
-    <meta name="theme-color" content="#ff5e99">
-    <link rel="icon" type="image/jpeg" href="logo.jpg">
-    <link rel="apple-touch-icon" href="logo.jpg">
-    <title>Masal Diyarı Zıplama Oyunu</title>
+    <title>Masal Koşusu: Dostlar ve Bilmeceler</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
-
         * {
             box-sizing: border-box;
             user-select: none;
-            -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
-            margin: 0;
-            padding: 0;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            touch-action: manipulation;
-            overscroll-behavior: none;
-            overflow: hidden;
         }
 
         body {
-            font-family: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
-            background: linear-gradient(180deg, #ffdee9 0%, #b5fffc 100%);
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #dff3ff 0%, #fce8f3 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
-            width: 100vw;
-            height: 100dvh;
-            color: #4a3b5c;
-            padding: clamp(4px, 1.2vw, 14px);
-        }
-
-        /* Her ekranda otomatik sığan ve oranını koruyan oyun alanı */
-        #game-wrapper {
-            position: relative;
-            width: min(100%, calc((100dvh - 12px) * (16 / 9)));
-            height: min(calc(100dvh - 12px), calc(100vw * (9 / 16)));
-            max-width: 1120px;
-            background: #fff;
-            border-radius: clamp(14px, 2.2vw, 24px);
-            box-shadow: 0 14px 36px rgba(108, 72, 138, 0.25);
-            border: clamp(3px, 0.6vw, 6px) solid #ffffff;
+            align-items: center;
+            min-height: 100vh;
             overflow: hidden;
         }
 
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            touch-action: none;
+        #game-wrapper {
+            position: relative;
+            width: 920px;
+            max-width: 98vw;
+            aspect-ratio: 920 / 520;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 18px 45px rgba(85, 60, 154, 0.22);
+            border: 5px solid #ffffff;
+            background: #bfe9ff;
         }
 
-        /* Üst Bilgi Çubuğu */
+        canvas#gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
         #hud {
             position: absolute;
-            top: clamp(6px, 1.2vw, 12px);
-            left: clamp(8px, 1.5vw, 14px);
-            right: clamp(8px, 1.5vw, 14px);
+            top: 14px;
+            left: 18px;
+            right: 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 10;
             pointer-events: none;
-            gap: 6px;
+            z-index: 5;
+            gap: 10px;
         }
 
-        .hud-group {
+        .hud-left {
             display: flex;
-            gap: clamp(4px, 0.9vw, 8px);
             align-items: center;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
-        .badge {
-            background: rgba(255, 255, 255, 0.95);
-            padding: clamp(3px, 0.6vw, 6px) clamp(8px, 1.4vw, 14px);
-            border-radius: 50px;
-            font-size: clamp(0.72rem, 1.85vw, 1.15rem);
+        .hud-badge {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 8px 16px;
+            border-radius: 999px;
             font-weight: 700;
-            color: #6b46c1;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-            border: 2px solid #f3e8ff;
+            color: #4a3b5c;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
         }
 
-        .badge.rocket-badge {
-            background: #fff3bf;
-            border-color: #ffd43b;
-            color: #b5179e;
+        #rocket-status-badge {
+            display: none;
+            background: linear-gradient(135deg, #ffbe0b, #ff595e);
+            color: #ffffff;
+            animation: pulseBadge 0.8s infinite alternate;
         }
 
-        .hud-btn {
+        @keyframes pulseBadge {
+            from { transform: scale(1); }
+            to { transform: scale(1.06); }
+        }
+
+        .hud-controls {
+            display: flex;
+            gap: 8px;
             pointer-events: auto;
-            background: #ffbe0b;
-            color: #4a3b5c;
-            border: 2px solid #fff;
-            padding: clamp(3px, 0.6vw, 6px) clamp(8px, 1.4vw, 14px);
-            border-radius: 50px;
-            font-family: inherit;
-            font-size: clamp(0.72rem, 1.8vw, 1.1rem);
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.94);
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.95rem;
             font-weight: 700;
+            color: #4a3b5c;
             cursor: pointer;
-            box-shadow: 0 3px 10px rgba(255, 190, 11, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.15s ease, background 0.15s ease;
         }
 
-        .hud-btn.records-btn {
-            background: #e0c3fc;
-            color: #3d348b;
-            box-shadow: 0 3px 10px rgba(107, 70, 193, 0.22);
+        .icon-btn:hover {
+            transform: scale(1.05);
+            background: #fff8fb;
         }
 
-        .hud-btn:active {
-            transform: scale(0.95);
-        }
-
-        /* Ekran Katmanları */
         .overlay {
             position: absolute;
             inset: 0;
-            background: rgba(255, 248, 253, 0.96);
-            backdrop-filter: blur(5px);
+            background: rgba(255, 250, 253, 0.92);
+            backdrop-filter: blur(4px);
             display: none;
             flex-direction: column;
-            align-items: center;
             justify-content: center;
-            padding: clamp(8px, 1.8vw, 18px);
+            align-items: center;
             text-align: center;
-            z-index: 20;
+            padding: 18px 24px;
+            z-index: 10;
             overflow-y: auto;
         }
 
@@ -148,60 +129,61 @@
             display: flex;
         }
 
-        .brand-logo-img {
-            width: clamp(50px, 8vw, 76px);
-            height: clamp(50px, 8vw, 76px);
-            object-fit: cover;
-            border-radius: clamp(12px, 2vw, 20px);
-            border: 3px solid #ffffff;
-            box-shadow: 0 6px 16px rgba(108, 72, 138, 0.22);
-            margin-bottom: 3px;
-            background: #fff;
-        }
-
         h1 {
-            font-size: clamp(1.1rem, 3.1vw, 2.2rem);
-            color: #ff4d8d;
-            text-shadow: 2px 2px 0px #ffe0ec;
-            margin-bottom: 2px;
+            margin: 0 0 6px;
+            font-size: 1.95rem;
+            color: #553c9a;
         }
 
         p.subtitle {
-            font-size: clamp(0.72rem, 1.7vw, 1.02rem);
-            color: #6d597a;
-            margin-bottom: clamp(5px, 1vw, 10px);
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: #5c5470;
+            max-width: 650px;
+            line-height: 1.4;
         }
 
-        /* Karakter Seçim Kartları */
         .char-grid {
-            display: flex;
-            gap: clamp(4px, 0.75vw, 8px);
-            margin-bottom: clamp(8px, 1.2vw, 12px);
-            flex-wrap: wrap;
-            justify-content: center;
-            max-width: 1020px;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(110px, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 245px;
+            overflow-y: auto;
+            padding: 4px;
         }
 
         .char-card {
-            background: #ffffff;
-            border: 2.5px solid #e9d8fd;
-            border-radius: 13px;
-            padding: clamp(3px, 0.6vw, 6px);
-            width: clamp(64px, 8.6vw, 96px);
-            cursor: pointer;
-            transition: all 0.16s ease;
-            box-shadow: 0 4px 10px rgba(107, 70, 193, 0.1);
             position: relative;
+            background: #ffffff;
+            border: 3px solid #e2d9f3;
+            border-radius: 16px;
+            padding: 7px 6px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            min-height: 76px;
+            justify-content: center;
+        }
+
+        .char-card:hover:not(.locked) {
+            transform: translateY(-2px);
+            border-color: #b794f4;
         }
 
         .char-card.selected {
-            border-color: #ff4d8d;
+            border-color: #ff6b9d;
             background: #fff0f6;
-            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(255, 107, 157, 0.25);
         }
 
         .char-card.locked {
-            background: #f4f3f8;
+            background: #f1eff5;
             border-color: #dcd6e8;
             opacity: 0.72;
             cursor: not-allowed;
@@ -209,101 +191,97 @@
 
         .lock-tag {
             position: absolute;
-            top: -6px;
-            right: -4px;
-            background: #ffd166;
-            color: #4a3b5c;
-            font-size: clamp(0.52rem, 0.9vw, 0.65rem);
-            font-weight: 700;
-            padding: 1px 5px;
+            top: 4px;
+            right: 5px;
+            background: #6c5ce7;
+            color: #ffffff;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 5px;
             border-radius: 999px;
-            border: 1.5px solid #fff;
         }
 
         .char-icon-box {
-            width: clamp(42px, 6.2vw, 56px);
-            height: clamp(32px, 4.6vw, 42px);
-            margin: 0 auto 2px;
+            width: 62px;
+            height: 42px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .char-name {
-            font-size: clamp(0.62rem, 1.25vw, 0.84rem);
             font-weight: 700;
-            color: #553c9a;
+            color: #3d315b;
+            font-size: 0.76rem;
             line-height: 1.15;
-            display: block;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #ff5e99 0%, #ff85b3 100%);
-            color: white;
-            border: 3px solid #fff;
-            padding: clamp(7px, 1.2vw, 11px) clamp(18px, 3vw, 28px);
-            border-radius: 50px;
-            font-family: inherit;
-            font-size: clamp(0.85rem, 2.1vw, 1.28rem);
-            font-weight: 700;
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 30px;
+            font-size: 1.08rem;
+            font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 6px 18px rgba(255, 94, 153, 0.35);
-            margin: 3px;
+            box-shadow: 0 8px 20px rgba(255, 117, 140, 0.35);
+            transition: transform 0.15s ease;
+            margin: 4px;
         }
 
-        .btn-primary:active {
-            transform: scale(0.96);
+        .btn-primary:hover {
+            transform: scale(1.04);
         }
 
         .btn-secondary {
-            background: #7f5af0;
-            color: white;
-            border: 3px solid #fff;
-            padding: clamp(6px, 1vw, 9px) clamp(14px, 2.4vw, 22px);
-            border-radius: 50px;
-            font-family: inherit;
-            font-size: clamp(0.78rem, 1.85vw, 1.1rem);
+            background: #edf2ff;
+            color: #4c6ef5;
+            border: 2px solid #bac8ff;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.95rem;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 5px 14px rgba(127, 90, 240, 0.3);
-            margin: 3px;
+            margin: 4px;
+            transition: transform 0.15s ease, background 0.15s ease;
         }
 
-        .btn-secondary:active {
-            transform: scale(0.96);
+        .btn-secondary:hover {
+            transform: scale(1.03);
+            background: #e2e9ff;
         }
 
-        /* Bilmece / Matematik / Harf Tamamlama Kutusu */
         .riddle-box {
             background: #ffffff;
-            border: 3.5px solid #ffd166;
-            border-radius: 20px;
-            padding: clamp(10px, 1.8vw, 18px);
-            max-width: 740px;
-            width: 96%;
-            box-shadow: 0 10px 26px rgba(255, 209, 102, 0.3);
+            border-radius: 22px;
+            padding: 20px 26px;
+            max-width: 660px;
+            width: 100%;
+            box-shadow: 0 10px 28px rgba(85, 60, 154, 0.14);
+            border: 3px solid #ffd6e7;
         }
 
         .riddle-box.math-mode {
-            border-color: #4cc9f0;
+            border-color: #90e0ef;
         }
 
         .riddle-box.letter-mode {
-            border-color: #9b5de5;
+            border-color: #ffd166;
         }
 
-        .riddle-header {
+        .riddle-header-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 6px;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
         }
 
         .riddle-title {
-            color: #f77f00;
-            font-size: clamp(0.88rem, 2.1vw, 1.4rem);
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: #e64980;
         }
 
         .riddle-box.math-mode .riddle-title {
@@ -311,264 +289,295 @@
         }
 
         .riddle-box.letter-mode .riddle-title {
-            color: #6b46c1;
+            color: #d97706;
         }
 
-        .btn-speak {
-            background: #4cc9f0;
-            color: #ffffff;
-            border: 2px solid #fff;
-            padding: 4px 12px;
-            border-radius: 50px;
-            font-family: inherit;
-            font-size: clamp(0.74rem, 1.7vw, 0.95rem);
+        .btn-audio {
+            background: #fff0f6;
+            color: #d6336c;
+            border: 2px solid #fcc2d7;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.85rem;
             font-weight: 700;
             cursor: pointer;
         }
 
         .riddle-question {
-            font-size: clamp(0.92rem, 2.1vw, 1.32rem);
-            color: #3d348b;
-            font-weight: 600;
-            margin-bottom: 8px;
-            line-height: 1.35;
+            font-size: 1.24rem;
+            font-weight: 700;
+            color: #2b2d42;
+            margin-bottom: 12px;
+            line-height: 1.42;
         }
 
-        .letter-word-display {
-            font-size: clamp(1.3rem, 3.6vw, 2.3rem);
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            color: #ff4d8d;
-            background: #fff0f6;
-            border: 2.5px dashed #ff85b3;
-            border-radius: 14px;
-            padding: 4px 14px;
-            display: inline-block;
-            margin-bottom: 10px;
+        .letter-word-box {
+            display: none;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #553c9a;
+            background: #fff9db;
+            border: 2px dashed #f59f00;
+            border-radius: 16px;
+            padding: 8px 20px;
+            margin: 0 auto 14px;
         }
 
         .riddle-options {
             display: grid;
-            grid-template-columns: repeat(2, minmax(120px, 1fr));
-            gap: clamp(6px, 1.1vw, 10px);
-            max-width: 640px;
-            margin: 0 auto;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
         }
 
         .btn-option {
-            background: #f0f4ff;
-            border: 3px solid #a0c4ff;
-            color: #2b2d42;
-            padding: clamp(7px, 1.2vw, 12px) clamp(8px, 1.5vw, 14px);
-            border-radius: 14px;
-            font-family: inherit;
-            font-size: clamp(0.88rem, 2vw, 1.25rem);
+            background: #f8f9fa;
+            border: 2.5px solid #dee2e6;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 1.08rem;
             font-weight: 700;
+            color: #343a40;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-option:hover:not(:disabled) {
+            background: #fff0f6;
+            border-color: #ff85a1;
+            transform: translateY(-2px);
         }
 
         .btn-option.correct {
-            background: #80ed99;
-            border-color: #38b000;
-            color: #004b23;
+            background: #d3f9d8 !important;
+            border-color: #2b9348 !important;
+            color: #1b4332 !important;
         }
 
         .btn-option.wrong {
-            background: #ffccd5;
-            border-color: #ff4d6d;
-            color: #800f2f;
+            background: #ffe3e3 !important;
+            border-color: #e03131 !important;
+            color: #841b1b !important;
         }
 
-        #riddle-feedback {
-            margin-top: 8px;
-            font-size: clamp(0.82rem, 1.85vw, 1.15rem);
-            font-weight: 700;
-            min-height: 1.3em;
-        }
-
-        /* Ödül Ekranı */
-        .reward-box {
+        .reward-card {
             background: #ffffff;
-            border: 3.5px solid #ff70a6;
-            border-radius: 20px;
-            padding: clamp(10px, 1.8vw, 18px);
-            max-width: 540px;
-            width: 94%;
-        }
-
-        .reward-badge {
-            display: inline-block;
-            background: #fff0f6;
-            color: #ff4d8d;
-            border: 2px solid #ffccd5;
-            padding: 2px 10px;
-            border-radius: 999px;
-            font-size: clamp(0.72rem, 1.6vw, 0.85rem);
-            font-weight: 700;
-            margin-bottom: 4px;
+            border: 3px solid #ffd166;
+            border-radius: 22px;
+            padding: 18px 24px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 12px 28px rgba(255, 190, 11, 0.25);
         }
 
         .reward-canvas-wrap {
-            width: clamp(110px, 18vw, 150px);
-            height: clamp(76px, 12vw, 96px);
-            margin: 4px auto 6px;
-            background: #fff9db;
-            border: 3px solid #ffd166;
-            border-radius: 16px;
             display: flex;
-            align-items: center;
             justify-content: center;
-            animation: pop 0.55s ease;
+            margin: 8px 0 10px;
         }
 
         .reward-title {
-            font-size: clamp(1rem, 2.5vw, 1.7rem);
+            font-size: 1.35rem;
+            font-weight: 900;
             color: #553c9a;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
         }
 
         .reward-desc {
-            font-size: clamp(0.78rem, 1.75vw, 1.05rem);
-            color: #6d597a;
-            margin-bottom: 10px;
+            font-size: 1rem;
+            color: #4a3b5c;
+            font-weight: 600;
+            margin-bottom: 12px;
         }
 
-        /* Rekor Kayıt ve Tablosu */
+        #countdown-display {
+            font-size: 5rem;
+            font-weight: 900;
+            color: #ff5d8f;
+            text-shadow: 0 6px 18px rgba(255, 93, 143, 0.28);
+            animation: pop 0.5s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0.3; }
+            70% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
         .record-save-box {
             display: flex;
-            gap: 6px;
+            gap: 8px;
             justify-content: center;
             align-items: center;
             flex-wrap: wrap;
-            margin: 6px auto 10px;
+            margin: 8px 0 12px;
         }
 
         .name-input {
-            font-family: inherit;
-            font-size: clamp(0.82rem, 1.8vw, 1.05rem);
-            padding: 6px 12px;
-            border-radius: 12px;
-            border: 2.5px solid #c77dff;
-            background: #fff;
-            color: #4a3b5c;
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 2.5px solid #d0bfff;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #3d315b;
             outline: none;
-            width: clamp(140px, 28vw, 220px);
+            width: 220px;
+            background: #ffffff;
+        }
+
+        .name-input:focus {
+            border-color: #ff758c;
         }
 
         .records-panel {
             background: #ffffff;
-            border: 3.5px solid #c77dff;
-            border-radius: 20px;
-            padding: clamp(10px, 1.8vw, 18px);
+            border-radius: 22px;
+            padding: 18px 24px;
             max-width: 560px;
-            width: 95%;
-            box-shadow: 0 10px 26px rgba(127, 90, 240, 0.18);
+            width: 100%;
+            box-shadow: 0 10px 26px rgba(85, 60, 154, 0.15);
+            border: 3px solid #e5dbff;
+        }
+
+        .records-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 8px 0 10px;
+        }
+
+        .tab-btn {
+            border: 2px solid #d0bfff;
+            background: #f8f0fc;
+            color: #5f3dc4;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #7950f2, #9775fa);
+            color: #ffffff;
+            border-color: #7950f2;
+        }
+
+        .records-status {
+            font-size: 0.85rem;
+            color: #6c757d;
+            font-weight: 600;
+            margin-bottom: 8px;
+            min-height: 1.2em;
         }
 
         .records-list {
             list-style: none;
-            margin: 8px 0 12px;
-            text-align: left;
-            max-height: clamp(130px, 28vh, 220px);
+            padding: 0;
+            margin: 0 0 14px;
+            max-height: 210px;
             overflow-y: auto;
+            text-align: left;
         }
 
         .record-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #faf5ff;
-            border: 2px solid #eadcff;
+            padding: 8px 14px;
             border-radius: 12px;
-            padding: 6px 12px;
+            background: #f8f9fa;
             margin-bottom: 6px;
-            font-size: clamp(0.8rem, 1.8vw, 1.08rem);
             font-weight: 700;
-            color: #4a3b5c;
+            color: #3d315b;
+            font-size: 0.95rem;
         }
 
-        #countdown-display {
-            font-size: clamp(2.8rem, 8.5vw, 5.8rem);
-            font-weight: 700;
-            color: #ff4d8d;
-            text-shadow: 4px 4px 0px #fff, 0 10px 25px rgba(255, 77, 141, 0.4);
-            animation: pop 0.5s ease;
+        .record-meta {
+            font-size: 0.78rem;
+            color: #868e96;
+            font-weight: 600;
         }
 
-        @keyframes pop {
-            0% { transform: scale(0.5); opacity: 0; }
-            70% { transform: scale(1.15); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
+        @media (max-width: 720px) {
+            .char-grid {
+                grid-template-columns: repeat(3, 1fr);
+                max-height: 185px;
+            }
+            h1 { font-size: 1.45rem; }
+            .riddle-question { font-size: 1.05rem; }
+            .riddle-options { grid-template-columns: 1fr; }
+            .hud-badge { padding: 6px 11px; font-size: 0.85rem; }
+            .icon-btn { padding: 6px 10px; font-size: 0.82rem; }
         }
     </style>
 </head>
 <body>
 
 <div id="game-wrapper">
-    <canvas id="gameCanvas" width="900" height="506"></canvas>
+    <canvas id="gameCanvas" width="920" height="520"></canvas>
 
-    <!-- Üst Bilgi Paneli -->
+    <!-- Üst Bilgi Çubuğu -->
     <div id="hud">
-        <div class="hud-group">
-            <div class="badge">⭐ Puan: <span id="score-val">0</span></div>
-            <div class="badge">🏆 En İyi: <span id="best-val">0</span></div>
-            <div class="badge">🐾 <span id="unlocked-count-val">3/13</span></div>
-            <div id="rocket-status-badge" class="badge rocket-badge" style="display: none;">🚀 Uçuş: <span id="rocket-left-val">10</span></div>
+        <div class="hud-left">
+            <div class="hud-badge">⭐ Puan: <span id="score-val">0</span></div>
+            <div class="hud-badge">🏆 En Yüksek: <span id="best-val">0</span></div>
+            <div class="hud-badge">🐾 Dostlar: <span id="unlocked-count-val">3/13</span></div>
+            <div id="rocket-status-badge" class="hud-badge">🚀 Roket Uçuşu: <span id="rocket-left-val">10</span> Engel</div>
         </div>
-        <div class="hud-group">
-            <button id="records-btn" class="hud-btn records-btn" type="button">🏆 Rekorlar</button>
-            <button id="pause-btn" class="hud-btn" type="button" style="display: none;">⏸️ Duraklat</button>
+        <div class="hud-controls">
+            <button id="records-btn" class="icon-btn" type="button">🏆 Rekorlar</button>
+            <button id="pause-btn" class="icon-btn" type="button" style="display:none;">⏸️ Duraklat</button>
         </div>
     </div>
 
-    <!-- 1. Başlangıç Ekranı -->
+    <!-- 1. Başlangıç ve Karakter Ailesi Seçim Ekranı -->
     <div id="screen-start" class="overlay active">
-        <img src="logo.jpg" alt="ERVA Logosu" class="brand-logo-img" onerror="this.style.display='none'">
-        <h1>✨ Masal Diyarı Koşusu ✨</h1>
-        <p class="subtitle">Her <b>100 puan</b> sonrası soruda ödül karakter açılır • Yavrunla birlikte koş!</p>
+        <h1>🌈 Masal Koşusu</h1>
+        <p class="subtitle">
+            Zıpla, yıldızları topla, <strong>🚀 Roket</strong> ile 10 engeli uçarak geç!
+            Her <strong>50 puanda</strong> soru çıkar; <strong>100 puan</strong> sorularını bilince <strong>yeni karakter aileleri</strong> kalıcı açılır!
+        </p>
 
         <div id="char-grid" class="char-grid"></div>
 
-        <button id="btn-start" class="btn-primary" type="button">OYUNA BAŞLA 🚀</button>
+        <div>
+            <button id="btn-start" class="btn-primary" type="button">OYUNA BAŞLA ▶️</button>
+        </div>
     </div>
 
     <!-- 2. Duraklatma Ekranı -->
     <div id="screen-pause" class="overlay">
         <h1>⏸️ Oyun Duraklatıldı</h1>
-        <p class="subtitle">Dinlenmek güzeldir! Hazır olduğunda devam edebilirsin.</p>
+        <p class="subtitle">Dinlenmek harika! Hazır olduğunda kaldığın yerden devam edebilirsin.</p>
         <div>
             <button id="btn-resume" class="btn-primary" type="button">DEVAM ET ▶️</button>
             <button id="btn-pause-char" class="btn-secondary" type="button">Karakter Değiştir</button>
         </div>
     </div>
 
-    <!-- 3. Bilmece / Matematik / Harf Tamamlama Ekranı -->
+    <!-- 3. Bilmece / Matematik / Harf Sorusu Ekranı -->
     <div id="screen-riddle" class="overlay">
         <div id="riddle-box" class="riddle-box">
-            <div class="riddle-header">
-                <div id="riddle-title" class="riddle-title">🧩 Bilmece Zamanı!</div>
-                <button id="btn-repeat-riddle" class="btn-speak" type="button">🔊 Tekrar Dinle</button>
+            <div class="riddle-header-row">
+                <div id="riddle-title" class="riddle-title">🧩 Zor Bilmece Zamanı!</div>
+                <button id="btn-repeat-riddle" class="btn-audio" type="button">🔊 Tekrar Oku</button>
             </div>
-            <div id="riddle-question" class="riddle-question">Soru yükleniyor...</div>
-            <div id="letter-word-box" class="letter-word-display" style="display: none;"></div>
+            <div id="riddle-question" class="riddle-question"></div>
+            <div id="letter-word-box" class="letter-word-box"></div>
             <div id="riddle-options" class="riddle-options"></div>
-            <div id="riddle-feedback"></div>
+            <div id="riddle-feedback" style="margin-top: 12px; font-weight: 800; font-size: 1rem; min-height: 1.4em;"></div>
         </div>
     </div>
 
-    <!-- 4. Ödül Ekranı -->
+    <!-- 4. 100 Puan Ödül Ekranı -->
     <div id="screen-reward" class="overlay">
-        <div class="reward-box">
-            <div class="reward-badge">🎁 100 PUAN ÖDÜLÜ!</div>
+        <div class="reward-card">
             <div class="reward-canvas-wrap">
                 <canvas id="rewardCanvas" width="144" height="92"></canvas>
             </div>
             <div id="reward-title" class="reward-title">Yeni Karakter Kazandın!</div>
-            <div id="reward-desc" class="reward-desc">Bu oyundaki ödül karakterin ve yavrusu açıldı!</div>
+            <div id="reward-desc" class="reward-desc">Yeni karakter ailen kalıcı olarak açıldı!</div>
             <div>
                 <button id="btn-reward-equip" class="btn-secondary" type="button">Bu Aileyle Oyna ✨</button>
                 <button id="btn-reward-continue" class="btn-primary" type="button">Devam Et ▶️</button>
@@ -604,12 +613,113 @@
     <div id="screen-records" class="overlay">
         <div class="records-panel">
             <h1 style="margin-bottom: 4px;">🏆 Rekor Tablosu</h1>
-            <p class="subtitle" style="margin-bottom: 6px;">En yüksek puanlar ve isimler</p>
+            <div class="records-tabs">
+                <button id="tab-global" class="tab-btn active" type="button">🌍 Global</button>
+                <button id="tab-local" class="tab-btn" type="button">📱 Bu Cihaz</button>
+            </div>
+            <div id="records-status" class="records-status"></div>
             <ul id="records-list" class="records-list"></ul>
             <button id="btn-close-records" class="btn-primary" type="button">Geri Dön ↩️</button>
         </div>
     </div>
 </div>
+
+<!-- Firebase Firestore (Modüler CDN) -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+        getFirestore,
+        collection,
+        addDoc,
+        query,
+        orderBy,
+        limit,
+        getDocs,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Kendi Firebase Web App bilgilerinizi buraya yapıştırın:
+    const FIREBASE_CONFIG = {
+        apiKey: "npm install firebase",
+        authDomain: "npm install firebase",
+        projectId: "npm install firebase",
+        storageBucket: "npm install firebase",
+        messagingSenderId: "npm install firebase",
+        appId: "npm install firebase"
+    };
+
+    const GLOBAL_COLLECTION = "masal_global_records";
+    let db = null;
+    let firebaseReady = false;
+
+    try {
+        if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+            const app = initializeApp(FIREBASE_CONFIG);
+            db = getFirestore(app);
+            firebaseReady = true;
+        }
+    } catch (err) {
+        console.warn("Firebase başlatılamadı:", err);
+        firebaseReady = false;
+    }
+
+    window.MasalFirebase = {
+        isConfigured: () => firebaseReady,
+        async fetchGlobalRecords(maxCount = 10) {
+            if (!firebaseReady || !db) {
+                return { ok: false, reason: "not_configured", records: [] };
+            }
+            try {
+                const q = query(
+                    collection(db, GLOBAL_COLLECTION),
+                    orderBy("score", "desc"),
+                    limit(maxCount)
+                );
+                const snap = await getDocs(q);
+                const list = snap.docs.map(doc => {
+                    const data = doc.data() || {};
+                    const createdAt = data.createdAt && typeof data.createdAt.toDate === "function"
+                        ? data.createdAt.toDate().toLocaleDateString("tr-TR")
+                        : (data.date || "");
+                    return {
+                        name: String(data.name || "Minik Koşucu").slice(0, 16),
+                        score: Number(data.score) || 0,
+                        character: String(data.character || ""),
+                        date: createdAt
+                    };
+                });
+                return { ok: true, records: list };
+            } catch (err) {
+                console.error("Global rekor okuma hatası:", err);
+                return { ok: false, reason: "network_or_permission", records: [] };
+            }
+        },
+        async submitGlobalRecord(entry) {
+            if (!firebaseReady || !db) {
+                return { ok: false, reason: "not_configured" };
+            }
+            try {
+                const cleanName = String(entry.name || "Minik Koşucu").trim().slice(0, 16) || "Minik Koşucu";
+                const cleanScore = Math.max(0, Math.floor(Number(entry.score) || 0));
+                await addDoc(collection(db, GLOBAL_COLLECTION), {
+                    name: cleanName,
+                    score: cleanScore,
+                    character: String(entry.character || ""),
+                    date: new Date().toLocaleDateString("tr-TR"),
+                    createdAt: serverTimestamp()
+                });
+                return { ok: true };
+            } catch (err) {
+                console.error("Global rekor yazma hatası:", err);
+                return { ok: false, reason: "network_or_permission" };
+            }
+        }
+    };
+
+    if (window.onMasalFirebaseReady) {
+        window.onMasalFirebaseReady();
+    }
+</script>
 
 <script>
     const canvas = document.getElementById('gameCanvas');
@@ -641,42 +751,73 @@
     const playerNameInput = document.getElementById('player-name-input');
     const saveRecordStatus = document.getElementById('save-record-status');
     const recordsListEl = document.getElementById('records-list');
+    const recordsStatusEl = document.getElementById('records-status');
+    const tabGlobalBtn = document.getElementById('tab-global');
+    const tabLocalBtn = document.getElementById('tab-local');
 
-    // Rekor Yönetimi (İsimli Rekorlar)
+    // Yerel Rekorlar ve Kalıcı Açılan Karakterler
     let records = JSON.parse(localStorage.getItem('masal_named_records') || '[]');
     if (!Array.isArray(records)) records = [];
+    let globalRecordsCache = [];
+    let activeRecordsTab = 'global';
     let currentRecordSaved = false;
     let previousStateBeforeRecords = 'START';
 
+    const ALL_CHARACTERS = [
+        { id: 'unicorn', name: 'Unicorn ve Yavrusu', unlockedByDefault: true },
+        { id: 'bunny', name: 'Tavşan ve Yavrusu', unlockedByDefault: true },
+        { id: 'kitty', name: 'Kedi ve Yavrusu', unlockedByDefault: true },
+        { id: 'hedgehog', name: 'Kirpi ve Yavrusu', unlockedByDefault: false },
+        { id: 'giraffe', name: 'Zürafa ve Yavrusu', unlockedByDefault: false },
+        { id: 'elephant', name: 'Fil ve Yavrusu', unlockedByDefault: false },
+        { id: 'lion', name: 'Aslan ve Yavrusu', unlockedByDefault: false },
+        { id: 'ostrich', name: 'Devekuşu ve Yavrusu', unlockedByDefault: false },
+        { id: 'rooster', name: 'Horoz ve Civcivi', unlockedByDefault: false },
+        { id: 'tiger', name: 'Kaplan ve Yavrusu', unlockedByDefault: false },
+        { id: 'squirrel', name: 'Sincap ve Yavrusu', unlockedByDefault: false },
+        { id: 'monkey', name: 'Maymun ve Yavrusu', unlockedByDefault: false },
+        { id: 'hippo', name: 'Su Aygırı ve Yavrusu', unlockedByDefault: false }
+    ];
+
+    const DEFAULT_UNLOCKED = ['unicorn', 'bunny', 'kitty'];
+    const rewardCharactersPool = [
+        'hedgehog', 'giraffe', 'elephant', 'lion', 'ostrich',
+        'rooster', 'tiger', 'squirrel', 'monkey', 'hippo'
+    ];
+
+    function loadSavedUnlockedChars() {
+        try {
+            const raw = JSON.parse(localStorage.getItem('masal_unlocked_chars') || 'null');
+            if (Array.isArray(raw) && raw.length) {
+                const validIds = ALL_CHARACTERS.map(c => c.id);
+                return [...new Set([...DEFAULT_UNLOCKED, ...raw.filter(id => validIds.includes(id))])];
+            }
+        } catch (e) {}
+        return [...DEFAULT_UNLOCKED];
+    }
+
+    function persistUnlockedChars() {
+        try {
+            localStorage.setItem('masal_unlocked_chars', JSON.stringify(unlockedChars));
+        } catch (e) {}
+    }
+
+    let unlockedChars = loadSavedUnlockedChars();
+    let selectedChar = localStorage.getItem('masal_selected_char') || 'unicorn';
+    if (!unlockedChars.includes(selectedChar)) {
+        selectedChar = 'unicorn';
+    }
+    let lastRewardCharId = null;
+    let score = 0;
+
     function getTopScore() {
-        if (!records.length) return 0;
-        return Math.max(...records.map(r => Number(r.score) || 0));
+        const localMax = records.length ? Math.max(...records.map(r => Number(r.score) || 0)) : 0;
+        const globalMax = globalRecordsCache.length ? Math.max(...globalRecordsCache.map(r => Number(r.score) || 0)) : 0;
+        return Math.max(localMax, globalMax);
     }
 
     function updateBestScoreDisplay() {
-        const top = Math.max(getTopScore(), score);
-        bestEl.textContent = top;
-    }
-
-    function renderRecordsList() {
-        const sorted = [...records].sort((a, b) => b.score - a.score).slice(0, 8);
-        recordsListEl.innerHTML = '';
-        if (!sorted.length) {
-            const li = document.createElement('li');
-            li.className = 'record-item';
-            li.textContent = 'Henüz kayıtlı rekor yok. İlk rekoru sen yaz!';
-            recordsListEl.appendChild(li);
-            return;
-        }
-
-        const medals = ['🥇', '🥈', '🥉'];
-        sorted.forEach((rec, idx) => {
-            const li = document.createElement('li');
-            li.className = 'record-item';
-            const rank = medals[idx] || `${idx + 1}.`;
-            li.innerHTML = `<span>${rank} ${escapeHtml(rec.name)}</span><span>⭐ ${rec.score}</span>`;
-            recordsListEl.appendChild(li);
-        });
+        bestEl.textContent = Math.max(getTopScore(), score);
     }
 
     function escapeHtml(str) {
@@ -687,25 +828,116 @@
             .replace(/"/g, '&quot;');
     }
 
-    function saveCurrentScoreRecord() {
+    function renderRecordsList() {
+        recordsListEl.innerHTML = '';
+
+        if (activeRecordsTab === 'global') {
+            if (!window.MasalFirebase || !window.MasalFirebase.isConfigured()) {
+                recordsStatusEl.textContent = 'Firebase henüz bağlanmadı — yerel rekorlar gösteriliyor.';
+            } else {
+                recordsStatusEl.textContent = '🌍 Global sıralama (En yüksek puanlar)';
+            }
+
+            const sourceList = (window.MasalFirebase && window.MasalFirebase.isConfigured())
+                ? globalRecordsCache
+                : records;
+
+            const sorted = [...sourceList].sort((a, b) => b.score - a.score).slice(0, 10);
+            if (!sorted.length) {
+                const li = document.createElement('li');
+                li.className = 'record-item';
+                li.textContent = 'Henüz global rekor yok. İlk rekoru sen yaz!';
+                recordsListEl.appendChild(li);
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉'];
+            sorted.forEach((rec, idx) => {
+                const li = document.createElement('li');
+                li.className = 'record-item';
+                const rank = medals[idx] || `${idx + 1}.`;
+                const metaText = rec.date ? ` <span class="record-meta">(${escapeHtml(rec.date)})</span>` : '';
+                li.innerHTML = `<span>${rank} ${escapeHtml(rec.name)}${metaText}</span><span>⭐ ${rec.score}</span>`;
+                recordsListEl.appendChild(li);
+            });
+        } else {
+            recordsStatusEl.textContent = '📱 Bu cihazda kaydedilen rekorlar';
+            const sorted = [...records].sort((a, b) => b.score - a.score).slice(0, 10);
+            if (!sorted.length) {
+                const li = document.createElement('li');
+                li.className = 'record-item';
+                li.textContent = 'Bu cihazda henüz kayıtlı rekor yok.';
+                recordsListEl.appendChild(li);
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉'];
+            sorted.forEach((rec, idx) => {
+                const li = document.createElement('li');
+                li.className = 'record-item';
+                const rank = medals[idx] || `${idx + 1}.`;
+                const metaText = rec.date ? ` <span class="record-meta">(${escapeHtml(rec.date)})</span>` : '';
+                li.innerHTML = `<span>${rank} ${escapeHtml(rec.name)}${metaText}</span><span>⭐ ${rec.score}</span>`;
+                recordsListEl.appendChild(li);
+            });
+        }
+    }
+
+    async function refreshGlobalRecords() {
+        if (!window.MasalFirebase || !window.MasalFirebase.isConfigured()) {
+            updateBestScoreDisplay();
+            return;
+        }
+        recordsStatusEl.textContent = '🌍 Global rekorlar yükleniyor...';
+        const res = await window.MasalFirebase.fetchGlobalRecords(10);
+        if (res.ok) {
+            globalRecordsCache = res.records;
+            updateBestScoreDisplay();
+        } else {
+            recordsStatusEl.textContent = '⚠️ Global tablo okunamadı; yerel rekorlar gösteriliyor.';
+        }
+        if (gameState === 'RECORDS') {
+            renderRecordsList();
+        }
+    }
+
+    window.onMasalFirebaseReady = () => {
+        refreshGlobalRecords();
+    };
+
+    async function saveCurrentScoreRecord() {
         if (currentRecordSaved) {
             saveRecordStatus.textContent = 'Bu oyun puanı zaten kaydedildi!';
             return;
         }
         const rawName = (playerNameInput.value || '').trim();
         const finalName = rawName || 'Minik Koşucu';
-        records.push({
+        const entry = {
             name: finalName,
             score: score,
+            character: selectedChar,
             date: new Date().toLocaleDateString('tr-TR')
-        });
+        };
+
+        records.push(entry);
         records.sort((a, b) => b.score - a.score);
         records = records.slice(0, 15);
         localStorage.setItem('masal_named_records', JSON.stringify(records));
         currentRecordSaved = true;
         updateBestScoreDisplay();
-        renderRecordsList();
-        saveRecordStatus.textContent = `✅ ${finalName} (${score} puan) rekora eklendi!`;
+
+        if (window.MasalFirebase && window.MasalFirebase.isConfigured()) {
+            saveRecordStatus.textContent = '🌍 Global rekora yazılıyor...';
+            const fbRes = await window.MasalFirebase.submitGlobalRecord(entry);
+            if (fbRes.ok) {
+                await refreshGlobalRecords();
+                saveRecordStatus.textContent = `✅ ${finalName} (${score} puan) global rekora eklendi!`;
+            } else {
+                saveRecordStatus.textContent = '✅ Cihaza kaydedildi (Global bağlantı açılamadı).';
+            }
+        } else {
+            saveRecordStatus.textContent = `✅ ${finalName} (${score} puan) cihaza kaydedildi!`;
+        }
     }
 
     // Türkçe Kadın Sesi Sistemi
@@ -849,42 +1081,6 @@
         }
     }
 
-    // Karakter Aileleri ve Her Yeni Oyunda Sıfırlanan Ödül Sistemi
-    const ALL_CHARACTERS = [
-        { id: 'unicorn', name: 'Unicorn ve Yavrusu', unlockedByDefault: true },
-        { id: 'bunny', name: 'Tavşan ve Yavrusu', unlockedByDefault: true },
-        { id: 'kitty', name: 'Kedi ve Yavrusu', unlockedByDefault: true },
-        { id: 'hedgehog', name: 'Kirpi ve Yavrusu', unlockedByDefault: false },
-        { id: 'giraffe', name: 'Zürafa ve Yavrusu', unlockedByDefault: false },
-        { id: 'elephant', name: 'Fil ve Yavrusu', unlockedByDefault: false },
-        { id: 'lion', name: 'Aslan ve Yavrusu', unlockedByDefault: false },
-        { id: 'ostrich', name: 'Devekuşu ve Yavrusu', unlockedByDefault: false },
-        { id: 'rooster', name: 'Horoz ve Civcivi', unlockedByDefault: false },
-        { id: 'tiger', name: 'Kaplan ve Yavrusu', unlockedByDefault: false },
-        { id: 'squirrel', name: 'Sincap ve Yavrusu', unlockedByDefault: false },
-        { id: 'monkey', name: 'Maymun ve Yavrusu', unlockedByDefault: false },
-        { id: 'hippo', name: 'Su Aygırı ve Yavrusu', unlockedByDefault: false }
-    ];
-
-    const DEFAULT_UNLOCKED = ['unicorn', 'bunny', 'kitty'];
-    const rewardCharactersPool = [
-        'hedgehog', 'giraffe', 'elephant', 'lion', 'ostrich',
-        'rooster', 'tiger', 'squirrel', 'monkey', 'hippo'
-    ];
-
-    let unlockedChars = [...DEFAULT_UNLOCKED];
-    let selectedChar = 'unicorn';
-    let lastRewardCharId = null;
-
-    function resetRunRewards() {
-        unlockedChars = [...DEFAULT_UNLOCKED];
-        if (!unlockedChars.includes(selectedChar)) {
-            selectedChar = 'unicorn';
-        }
-        lastRewardCharId = null;
-        renderCharacterGrid();
-    }
-
     function updateUnlockedCounter() {
         unlockedCountEl.textContent = `${unlockedChars.length}/${ALL_CHARACTERS.length}`;
     }
@@ -925,6 +1121,9 @@
                 card.addEventListener('click', (e) => {
                     e.stopPropagation();
                     selectedChar = charObj.id;
+                    try {
+                        localStorage.setItem('masal_selected_char', selectedChar);
+                    } catch (err) {}
                     renderCharacterGrid();
                 });
             }
@@ -934,7 +1133,6 @@
         updateUnlockedCounter();
     }
 
-    // Yalnızca 100 puan ve katlarından sonraki soruda, ve henüz açılmamış ödül karakter kaldıysa ödül verir
     function tryGrantHundredMilestoneReward(milestoneKey) {
         if (!milestoneKey || milestoneKey % 100 !== 0) return false;
         const lockedPool = rewardCharactersPool.filter(id => !unlockedChars.includes(id));
@@ -944,6 +1142,7 @@
 
         const chosenId = lockedPool[Math.floor(Math.random() * lockedPool.length)];
         unlockedChars.push(chosenId);
+        persistUnlockedChars();
         renderCharacterGrid();
 
         lastRewardCharId = chosenId;
@@ -953,7 +1152,7 @@
         drawCharacterPair(rewardCtx, 88, 56, chosenId, 0, true, 1.0);
 
         document.getElementById('reward-title').textContent = `🎉 Yeni Dost: ${charInfo.name}!`;
-        document.getElementById('reward-desc').textContent = `${milestoneKey} puan barajından sonraki soruyu bildin! ${charInfo.name} açıldı.`;
+        document.getElementById('reward-desc').textContent = `${milestoneKey} puan barajından sonraki soruyu bildin! Kalıcı olarak açıldı.`;
 
         setGameState('REWARD');
 
@@ -963,7 +1162,6 @@
         return true;
     }
 
-    // Daha Zor 4 Şıklı ve Sembollü Bilmeceler
     const riddlesPool = [
         {
             q: "Benim ağzım var ama hiç konuşmam, yatağım var ama hiç uyumam, kıyım var ama hiç denize girmem. Ben neyim?",
@@ -1075,7 +1273,6 @@
         }
     ];
 
-    // Harf Tamamlama Soruları
     const letterQuestionsPool = [
         { template: "KÖPR_", spokenWord: "köprü", answer: "Ü", distractors: ["U", "İ", "Ö"] },
         { template: "DÜRBÜ_", spokenWord: "dürbün", answer: "N", distractors: ["M", "R", "L"] },
@@ -1213,10 +1410,8 @@
     }
 
     let gameState = 'START';
-    let score = 0;
     let nextQuestionScore = 50;
 
-    // Roket Uçuş Durumu (10 engel ileri uçuş, engel başına puan verilmez)
     let rocketFlightObstaclesLeft = 0;
     let rocketSpawnedInRun = false;
 
@@ -1286,7 +1481,7 @@
         clearTimeout(riddleTimeout);
         clearInterval(countdownTimer);
 
-        resetRunRewards();
+        renderCharacterGrid();
 
         if (audioCtx && audioCtx.state === 'suspended') {
             audioCtx.resume();
@@ -1498,23 +1693,41 @@
         setGameState('GAMEOVER');
     }
 
+    function openRecordsScreen(fromState) {
+        previousStateBeforeRecords = fromState;
+        renderRecordsList();
+        setGameState('RECORDS');
+        refreshGlobalRecords();
+    }
+
     document.getElementById('btn-start').addEventListener('click', startNewGame);
     document.getElementById('btn-restart').addEventListener('click', startNewGame);
     document.getElementById('btn-save-record').addEventListener('click', saveCurrentScoreRecord);
 
+    tabGlobalBtn.addEventListener('click', () => {
+        activeRecordsTab = 'global';
+        tabGlobalBtn.classList.add('active');
+        tabLocalBtn.classList.remove('active');
+        renderRecordsList();
+        refreshGlobalRecords();
+    });
+
+    tabLocalBtn.addEventListener('click', () => {
+        activeRecordsTab = 'local';
+        tabLocalBtn.classList.add('active');
+        tabGlobalBtn.classList.remove('active');
+        renderRecordsList();
+    });
+
     recordsBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (gameState !== 'RECORDS') {
-            previousStateBeforeRecords = gameState;
-            renderRecordsList();
-            setGameState('RECORDS');
+            openRecordsScreen(gameState);
         }
     });
 
     document.getElementById('btn-gameover-records').addEventListener('click', () => {
-        previousStateBeforeRecords = 'GAMEOVER';
-        renderRecordsList();
-        setGameState('RECORDS');
+        openRecordsScreen('GAMEOVER');
     });
 
     document.getElementById('btn-close-records').addEventListener('click', () => {
@@ -1549,6 +1762,9 @@
     document.getElementById('btn-reward-equip').addEventListener('click', () => {
         if (lastRewardCharId && unlockedChars.includes(lastRewardCharId)) {
             selectedChar = lastRewardCharId;
+            try {
+                localStorage.setItem('masal_selected_char', selectedChar);
+            } catch (err) {}
             renderCharacterGrid();
         }
         startCountdown();
@@ -2209,7 +2425,6 @@
             tCtx.fill();
 
         } else if (type === 'rooster') {
-            // Kuyruk tüyleri
             tCtx.fillStyle = '#3a86ff';
             tCtx.strokeStyle = '#1d3557';
             tCtx.lineWidth = 2;
@@ -2219,7 +2434,6 @@
             tCtx.fill();
             tCtx.stroke();
 
-            // Bacaklar
             tCtx.strokeStyle = '#ffbe0b';
             tCtx.lineWidth = 3.5;
             tCtx.beginPath();
@@ -2229,7 +2443,6 @@
             tCtx.lineTo(8 - legSwing, 32);
             tCtx.stroke();
 
-            // Gövde
             tCtx.fillStyle = '#ffffff';
             tCtx.strokeStyle = '#d62828';
             tCtx.lineWidth = 2.5;
@@ -2238,7 +2451,6 @@
             tCtx.fill();
             tCtx.stroke();
 
-            // Baş ve ibik
             tCtx.beginPath();
             tCtx.arc(10, -10, 13, 0, Math.PI * 2);
             tCtx.fill();
@@ -2250,7 +2462,6 @@
             tCtx.arc(13, -25, 5, 0, Math.PI * 2);
             tCtx.fill();
 
-            // Gaga ve sakal
             tCtx.fillStyle = '#ffbe0b';
             tCtx.beginPath();
             tCtx.moveTo(21, -12);
@@ -2270,7 +2481,6 @@
             tCtx.fill();
 
         } else if (type === 'tiger') {
-            // Kuyruk
             tCtx.strokeStyle = '#f77f00';
             tCtx.lineWidth = 5;
             tCtx.lineCap = 'round';
@@ -2279,7 +2489,6 @@
             tCtx.quadraticCurveTo(-34, -2, -28, -14);
             tCtx.stroke();
 
-            // Bacaklar
             tCtx.fillStyle = '#f77f00';
             tCtx.strokeStyle = '#2b2d42';
             tCtx.lineWidth = 2.2;
@@ -2289,13 +2498,11 @@
             tCtx.fill();
             tCtx.stroke();
 
-            // Gövde
             tCtx.beginPath();
             tCtx.ellipse(-2, 8, 22, 15, 0, 0, Math.PI * 2);
             tCtx.fill();
             tCtx.stroke();
 
-            // Çizgiler
             tCtx.strokeStyle = '#2b2d42';
             tCtx.lineWidth = 2.4;
             tCtx.beginPath();
@@ -2304,7 +2511,6 @@
             tCtx.moveTo(10, -4); tCtx.lineTo(11, 10);
             tCtx.stroke();
 
-            // Baş ve kulaklar
             tCtx.fillStyle = '#f77f00';
             tCtx.beginPath();
             tCtx.arc(10, -10, 17, 0, Math.PI * 2);
@@ -2329,7 +2535,6 @@
             tCtx.fill();
 
         } else if (type === 'squirrel') {
-            // Büyük kabarık kuyruk
             tCtx.fillStyle = '#bc6c25';
             tCtx.strokeStyle = '#6f4518';
             tCtx.lineWidth = 2.4;
@@ -2338,7 +2543,6 @@
             tCtx.fill();
             tCtx.stroke();
 
-            // Bacaklar
             tCtx.fillStyle = '#d4a373';
             tCtx.beginPath();
             tCtx.roundRect(-10 + legSwing, 16, 8, 15, 4);
@@ -2346,13 +2550,11 @@
             tCtx.fill();
             tCtx.stroke();
 
-            // Gövde
             tCtx.beginPath();
             tCtx.ellipse(-1, 9, 16, 15, 0, 0, Math.PI * 2);
             tCtx.fill();
             tCtx.stroke();
 
-            // Baş ve kulaklar
             tCtx.beginPath();
             tCtx.arc(6, -10, 14, 0, Math.PI * 2);
             tCtx.fill();
@@ -2371,7 +2573,6 @@
             tCtx.fill();
 
         } else if (type === 'monkey') {
-            // Kıvrık kuyruk
             tCtx.strokeStyle = '#7f4f24';
             tCtx.lineWidth = 4;
             tCtx.lineCap = 'round';
@@ -2380,7 +2581,6 @@
             tCtx.quadraticCurveTo(-34, 4, -28, -16);
             tCtx.stroke();
 
-            // Bacaklar
             tCtx.fillStyle = '#7f4f24';
             tCtx.strokeStyle = '#432818';
             tCtx.lineWidth = 2.2;
@@ -2390,13 +2590,11 @@
             tCtx.fill();
             tCtx.stroke();
 
-            // Gövde
             tCtx.beginPath();
             tCtx.ellipse(0, 10, 17, 15, 0, 0, Math.PI * 2);
             tCtx.fill();
             tCtx.stroke();
 
-            // Kulaklar
             tCtx.fillStyle = '#ddb892';
             tCtx.beginPath();
             tCtx.arc(-10, -10, 7, 0, Math.PI * 2);
@@ -2404,7 +2602,6 @@
             tCtx.fill();
             tCtx.stroke();
 
-            // Baş ve yüz
             tCtx.fillStyle = '#7f4f24';
             tCtx.beginPath();
             tCtx.arc(6, -10, 16, 0, Math.PI * 2);
@@ -2423,7 +2620,6 @@
             tCtx.fill();
 
         } else if (type === 'hippo') {
-            // Bacaklar
             tCtx.fillStyle = '#a29bfe';
             tCtx.strokeStyle = '#4834d4';
             tCtx.lineWidth = 2.5;
@@ -2433,27 +2629,23 @@
             tCtx.fill();
             tCtx.stroke();
 
-            // Tombul gövde
             tCtx.beginPath();
             tCtx.ellipse(-2, 8, 24, 17, 0, 0, Math.PI * 2);
             tCtx.fill();
             tCtx.stroke();
 
-            // Baş ve büyük burun
             tCtx.beginPath();
             tCtx.arc(10, -11, 16, 0, Math.PI * 2);
             tCtx.ellipse(22, -6, 11, 9, 0, 0, Math.PI * 2);
             tCtx.fill();
             tCtx.stroke();
 
-            // Kulaklar
             tCtx.beginPath();
             tCtx.arc(4, -25, 5, 0, Math.PI * 2);
             tCtx.arc(13, -25, 5, 0, Math.PI * 2);
             tCtx.fill();
             tCtx.stroke();
 
-            // Burun delikleri ve göz
             tCtx.fillStyle = '#4834d4';
             tCtx.beginPath();
             tCtx.arc(24, -8, 2.2, 0, Math.PI * 2);
@@ -2467,7 +2659,6 @@
         }
 
         if (isBaby) {
-            // Yavru olduğunu belli eden tatlı minik kalp/kurdele vurgusu
             tCtx.fillStyle = '#ff4d8d';
             tCtx.beginPath();
             tCtx.arc(2, -28, 3.2, 0, Math.PI * 2);
@@ -2477,7 +2668,6 @@
         tCtx.restore();
     }
 
-    // Ana karakter ve yavrusunu birlikte çizer
     function drawCharacterPair(tCtx, parentX, parentY, type, phase, grounded, scale = 1) {
         const babyOffsetX = -46 * scale;
         const babyOffsetY = 12 * scale;
@@ -2731,6 +2921,7 @@
     updateBestScoreDisplay();
     renderCharacterGrid();
     setGameState('START');
+    refreshGlobalRecords();
     requestAnimationFrame(gameLoop);
 </script>
 </body>
