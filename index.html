@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Masal Diyarı">
+    <meta name="theme-color" content="#ff5e99">
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="apple-touch-icon" href="logo.jpg">
+    <title>Masal Diyarı Zıplama Oyunu</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            touch-action: manipulation;
+            overscroll-behavior: none;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(180deg, #ffdee9 0%, #b5fffc 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            height: 100dvh;
+            color: #4a3b5c;
+            padding: clamp(4px, 1.2vw, 14px);
+        }
+
+        /* Her ekranda otomatik sığan ve oranını koruyan oyun alanı */
+        #game-wrapper {
+            position: relative;
+            width: min(100%, calc((100dvh - 12px) * (16 / 9)));
+            height: min(calc(100dvh - 12px), calc(100vw * (9 / 16)));
+            max-width: 1120px;
+            background: #fff;
+            border-radius: clamp(14px, 2.2vw, 24px);
+            box-shadow: 0 14px 36px rgba(108, 72, 138, 0.25);
+            border: clamp(3px, 0.6vw, 6px) solid #ffffff;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* Üst Bilgi Çubuğu */
+        #hud {
+            position: absolute;
+            top: clamp(6px, 1.2vw, 12px);
+            left: clamp(8px, 1.5vw, 14px);
+            right: clamp(8px, 1.5vw, 14px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+            gap: 6px;
+        }
+
+        .hud-group {
+            display: flex;
+            gap: clamp(4px, 0.9vw, 8px);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.95);
+            padding: clamp(3px, 0.6vw, 6px) clamp(8px, 1.4vw, 14px);
+            border-radius: 50px;
+            font-size: clamp(0.72rem, 1.85vw, 1.15rem);
+            font-weight: 700;
+            color: #6b46c1;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            border: 2px solid #f3e8ff;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .hud-btn {
+            pointer-events: auto;
+            background: #ffbe0b;
+            color: #4a3b5c;
+            border: 2px solid #fff;
+            padding: clamp(3px, 0.6vw, 6px) clamp(8px, 1.4vw, 14px);
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: clamp(0.72rem, 1.8vw, 1.1rem);
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(255, 190, 11, 0.4);
+        }
+
+        .hud-btn.records-btn {
+            background: #e0c3fc;
+            color: #3d348b;
+            box-shadow: 0 3px 10px rgba(107, 70, 193, 0.22);
+        }
+
+        .hud-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Ekran Katmanları */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 248, 253, 0.96);
+            backdrop-filter: blur(5px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(8px, 1.8vw, 18px);
+            text-align: center;
+            z-index: 20;
+            overflow-y: auto;
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        .brand-logo-img {
+            width: clamp(56px, 9.5vw, 92px);
+            height: clamp(56px, 9.5vw, 92px);
+            object-fit: cover;
+            border-radius: clamp(14px, 2.2vw, 22px);
+            border: 3px solid #ffffff;
+            box-shadow: 0 6px 16px rgba(108, 72, 138, 0.22);
+            margin-bottom: 4px;
+            background: #fff;
+        }
+
+        h1 {
+            font-size: clamp(1.15rem, 3.4vw, 2.4rem);
+            color: #ff4d8d;
+            text-shadow: 2px 2px 0px #ffe0ec;
+            margin-bottom: 3px;
+        }
+
+        p.subtitle {
+            font-size: clamp(0.76rem, 1.85vw, 1.1rem);
+            color: #6d597a;
+            margin-bottom: clamp(6px, 1.2vw, 12px);
+        }
+
+        /* Karakter Seçim Kartları */
+        .char-grid {
+            display: flex;
+            gap: clamp(5px, 0.9vw, 9px);
+            margin-bottom: clamp(8px, 1.4vw, 14px);
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 900px;
+        }
+
+        .char-card {
+            background: #ffffff;
+            border: 2.5px solid #e9d8fd;
+            border-radius: 14px;
+            padding: clamp(4px, 0.7vw, 7px);
+            width: clamp(62px, 10.2vw, 108px);
+            cursor: pointer;
+            transition: all 0.16s ease;
+            box-shadow: 0 4px 10px rgba(107, 70, 193, 0.1);
+            position: relative;
+        }
+
+        .char-card.selected {
+            border-color: #ff4d8d;
+            background: #fff0f6;
+            transform: scale(1.05);
+        }
+
+        .char-card.locked {
+            background: #f4f3f8;
+            border-color: #dcd6e8;
+            opacity: 0.72;
+            cursor: not-allowed;
+        }
+
+        .lock-tag {
+            position: absolute;
+            top: -6px;
+            right: -4px;
+            background: #ffd166;
+            color: #4a3b5c;
+            font-size: clamp(0.55rem, 1vw, 0.68rem);
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 999px;
+            border: 1.5px solid #fff;
+        }
+
+        .char-icon-box {
+            width: clamp(32px, 5vw, 44px);
+            height: clamp(32px, 5vw, 44px);
+            margin: 0 auto 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .char-name {
+            font-size: clamp(0.68rem, 1.45vw, 0.95rem);
+            font-weight: 700;
+            color: #553c9a;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff5e99 0%, #ff85b3 100%);
+            color: white;
+            border: 3px solid #fff;
+            padding: clamp(7px, 1.2vw, 11px) clamp(18px, 3vw, 28px);
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: clamp(0.85rem, 2.1vw, 1.28rem);
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(255, 94, 153, 0.35);
+            margin: 3px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+
+        .btn-secondary {
+            background: #7f5af0;
+            color: white;
+            border: 3px solid #fff;
+            padding: clamp(6px, 1vw, 9px) clamp(14px, 2.4vw, 22px);
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: clamp(0.78rem, 1.85vw, 1.1rem);
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 14px rgba(127, 90, 240, 0.3);
+            margin: 3px;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.96);
+        }
+
+        /* Bilmece / Matematik / Harf Tamamlama Kutusu */
+        .riddle-box {
+            background: #ffffff;
+            border: 3.5px solid #ffd166;
+            border-radius: 20px;
+            padding: clamp(10px, 1.8vw, 18px);
+            max-width: 720px;
+            width: 96%;
+            box-shadow: 0 10px 26px rgba(255, 209, 102, 0.3);
+        }
+
+        .riddle-box.math-mode {
+            border-color: #4cc9f0;
+        }
+
+        .riddle-box.letter-mode {
+            border-color: #9b5de5;
+        }
+
+        .riddle-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .riddle-title {
+            color: #f77f00;
+            font-size: clamp(0.88rem, 2.1vw, 1.4rem);
+        }
+
+        .riddle-box.math-mode .riddle-title {
+            color: #0077b6;
+        }
+
+        .riddle-box.letter-mode .riddle-title {
+            color: #6b46c1;
+        }
+
+        .btn-speak {
+            background: #4cc9f0;
+            color: #ffffff;
+            border: 2px solid #fff;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: clamp(0.74rem, 1.7vw, 0.95rem);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .riddle-question {
+            font-size: clamp(0.92rem, 2.2vw, 1.4rem);
+            color: #3d348b;
+            font-weight: 600;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .letter-word-display {
+            font-size: clamp(1.3rem, 3.6vw, 2.3rem);
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            color: #ff4d8d;
+            background: #fff0f6;
+            border: 2.5px dashed #ff85b3;
+            border-radius: 14px;
+            padding: 4px 14px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .riddle-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(120px, 1fr));
+            gap: clamp(6px, 1.1vw, 10px);
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        .btn-option {
+            background: #f0f4ff;
+            border: 3px solid #a0c4ff;
+            color: #2b2d42;
+            padding: clamp(7px, 1.2vw, 12px) clamp(8px, 1.5vw, 14px);
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: clamp(0.88rem, 2vw, 1.25rem);
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-option.correct {
+            background: #80ed99;
+            border-color: #38b000;
+            color: #004b23;
+        }
+
+        .btn-option.wrong {
+            background: #ffccd5;
+            border-color: #ff4d6d;
+            color: #800f2f;
+        }
+
+        #riddle-feedback {
+            margin-top: 8px;
+            font-size: clamp(0.82rem, 1.85vw, 1.15rem);
+            font-weight: 700;
+            min-height: 1.3em;
+        }
+
+        /* Ödül Ekranı */
+        .reward-box {
+            background: #ffffff;
+            border: 3.5px solid #ff70a6;
+            border-radius: 20px;
+            padding: clamp(10px, 1.8vw, 18px);
+            max-width: 540px;
+            width: 94%;
+        }
+
+        .reward-badge {
+            display: inline-block;
+            background: #fff0f6;
+            color: #ff4d8d;
+            border: 2px solid #ffccd5;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: clamp(0.72rem, 1.6vw, 0.85rem);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .reward-canvas-wrap {
+            width: clamp(76px, 12vw, 102px);
+            height: clamp(70px, 11vw, 92px);
+            margin: 4px auto 6px;
+            background: #fff9db;
+            border: 3px solid #ffd166;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pop 0.55s ease;
+        }
+
+        .reward-title {
+            font-size: clamp(1rem, 2.5vw, 1.7rem);
+            color: #553c9a;
+            margin-bottom: 3px;
+        }
+
+        .reward-desc {
+            font-size: clamp(0.78rem, 1.75vw, 1.05rem);
+            color: #6d597a;
+            margin-bottom: 10px;
+        }
+
+        /* Rekor Kayıt ve Tablosu */
+        .record-save-box {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 6px auto 10px;
+        }
+
+        .name-input {
+            font-family: inherit;
+            font-size: clamp(0.82rem, 1.8vw, 1.05rem);
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 2.5px solid #c77dff;
+            background: #fff;
+            color: #4a3b5c;
+            outline: none;
+            width: clamp(140px, 28vw, 220px);
+        }
+
+        .records-panel {
+            background: #ffffff;
+            border: 3.5px solid #c77dff;
+            border-radius: 20px;
+            padding: clamp(10px, 1.8vw, 18px);
+            max-width: 560px;
+            width: 95%;
+            box-shadow: 0 10px 26px rgba(127, 90, 240, 0.18);
+        }
+
+        .records-list {
+            list-style: none;
+            margin: 8px 0 12px;
+            text-align: left;
+            max-height: clamp(130px, 28vh, 220px);
+            overflow-y: auto;
+        }
+
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #faf5ff;
+            border: 2px solid #eadcff;
+            border-radius: 12px;
+            padding: 6px 12px;
+            margin-bottom: 6px;
+            font-size: clamp(0.8rem, 1.8vw, 1.08rem);
+            font-weight: 700;
+            color: #4a3b5c;
+        }
+
+        #countdown-display {
+            font-size: clamp(2.8rem, 8.5vw, 5.8rem);
+            font-weight: 700;
+            color: #ff4d8d;
+            text-shadow: 4px 4px 0px #fff, 0 10px 25px rgba(255, 77, 141, 0.4);
+            animation: pop 0.5s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+    <canvas id="gameCanvas" width="900" height="506"></canvas>
+
+    <!-- Üst Bilgi Paneli -->
+    <div id="hud">
+        <div class="hud-group">
+            <div class="badge">⭐ Puan: <span id="score-val">0</span></div>
+            <div class="badge">🏆 En İyi: <span id="best-val">0</span></div>
+            <div class="badge">🐾 <span id="unlocked-count-val">3/8</span></div>
+        </div>
+        <div class="hud-group">
+            <button id="records-btn" class="hud-btn records-btn" type="button">🏆 Rekorlar</button>
+            <button id="pause-btn" class="hud-btn" type="button" style="display: none;">⏸️ Duraklat</button>
+        </div>
+    </div>
+
+    <!-- 1. Başlangıç Ekranı -->
+    <div id="screen-start" class="overlay active">
+        <img src="logo.jpg" alt="ERVA Logosu" class="brand-logo-img" onerror="this.style.display='none'">
+        <h1>✨ Masal Diyarı Koşusu ✨</h1>
+        <p class="subtitle">Her yeni oyunda ödüller sıfırlanır • İlk soru <b>50 puan</b>da gelir!</p>
+
+        <div id="char-grid" class="char-grid"></div>
+
+        <button id="btn-start" class="btn-primary" type="button">OYUNA BAŞLA 🚀</button>
+    </div>
+
+    <!-- 2. Duraklatma Ekranı -->
+    <div id="screen-pause" class="overlay">
+        <h1>⏸️ Oyun Duraklatıldı</h1>
+        <p class="subtitle">Dinlenmek güzeldir! Hazır olduğunda devam edebilirsin.</p>
+        <div>
+            <button id="btn-resume" class="btn-primary" type="button">DEVAM ET ▶️</button>
+            <button id="btn-pause-char" class="btn-secondary" type="button">Karakter Değiştir</button>
+        </div>
+    </div>
+
+    <!-- 3. Bilmece / Matematik / Harf Tamamlama Ekranı -->
+    <div id="screen-riddle" class="overlay">
+        <div id="riddle-box" class="riddle-box">
+            <div class="riddle-header">
+                <div id="riddle-title" class="riddle-title">🧩 Bilmece Zamanı! (+Ödül)</div>
+                <button id="btn-repeat-riddle" class="btn-speak" type="button">🔊 Tekrar Dinle</button>
+            </div>
+            <div id="riddle-question" class="riddle-question">Soru yükleniyor...</div>
+            <div id="letter-word-box" class="letter-word-display" style="display: none;"></div>
+            <div id="riddle-options" class="riddle-options"></div>
+            <div id="riddle-feedback"></div>
+        </div>
+    </div>
+
+    <!-- 4. Ödül Ekranı -->
+    <div id="screen-reward" class="overlay">
+        <div class="reward-box">
+            <div class="reward-badge">🎁 DOĞRU CEVAP ÖDÜLÜ!</div>
+            <div class="reward-canvas-wrap">
+                <canvas id="rewardCanvas" width="96" height="88"></canvas>
+            </div>
+            <div id="reward-title" class="reward-title">Yeni Karakter Kazandın!</div>
+            <div id="reward-desc" class="reward-desc">Bu oyundaki ödül karakterin açıldı!</div>
+            <div>
+                <button id="btn-reward-equip" class="btn-secondary" type="button">Bu Karakterle Oyna ✨</button>
+                <button id="btn-reward-continue" class="btn-primary" type="button">Devam Et ▶️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Geri Sayım Ekranı -->
+    <div id="screen-countdown" class="overlay" style="background: rgba(255,255,255,0.45); backdrop-filter: blur(2px);">
+        <div id="countdown-display">3</div>
+        <p class="subtitle" style="font-weight: 700; color: #4a3b5c; margin-top: 6px;">Hazır Ol!</p>
+    </div>
+
+    <!-- 6. Oyun Sonu ve Rekor Kayıt Ekranı -->
+    <div id="screen-gameover" class="overlay">
+        <h1>🌟 Harika Gittin! 🌟</h1>
+        <p class="subtitle" id="final-score-text">Toplam Puanın: 0</p>
+
+        <div class="record-save-box">
+            <input id="player-name-input" class="name-input" type="text" maxlength="16" placeholder="Oyuncu adını yaz...">
+            <button id="btn-save-record" class="btn-secondary" type="button">Rekora Yaz 💾</button>
+        </div>
+        <div id="save-record-status" style="font-size: 0.85rem; color: #2b9348; font-weight: 700; min-height: 1.2em; margin-bottom: 6px;"></div>
+
+        <div>
+            <button id="btn-restart" class="btn-primary" type="button">TEKRAR OYNA ✨</button>
+            <button id="btn-gameover-records" class="btn-secondary" type="button">🏆 Rekorlar</button>
+            <button id="btn-gameover-char" class="btn-secondary" type="button">Karakter Seç</button>
+        </div>
+    </div>
+
+    <!-- 7. Rekorlar Ekranı -->
+    <div id="screen-records" class="overlay">
+        <div class="records-panel">
+            <h1 style="margin-bottom: 4px;">🏆 Rekor Tablosu</h1>
+            <p class="subtitle" style="margin-bottom: 6px;">En yüksek puanlar ve isimler</p>
+            <ul id="records-list" class="records-list"></ul>
+            <button id="btn-close-records" class="btn-primary" type="button">Geri Dön ↩️</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const rewardCanvas = document.getElementById('rewardCanvas');
+    const rewardCtx = rewardCanvas.getContext('2d');
+
+    const screens = {
+        START: document.getElementById('screen-start'),
+        PAUSED: document.getElementById('screen-pause'),
+        RIDDLE: document.getElementById('screen-riddle'),
+        REWARD: document.getElementById('screen-reward'),
+        COUNTDOWN: document.getElementById('screen-countdown'),
+        GAMEOVER: document.getElementById('screen-gameover'),
+        RECORDS: document.getElementById('screen-records')
+    };
+
+    const scoreEl = document.getElementById('score-val');
+    const bestEl = document.getElementById('best-val');
+    const unlockedCountEl = document.getElementById('unlocked-count-val');
+    const pauseBtn = document.getElementById('pause-btn');
+    const recordsBtn = document.getElementById('records-btn');
+    const countdownDisplay = document.getElementById('countdown-display');
+    const finalScoreText = document.getElementById('final-score-text');
+    const repeatRiddleBtn = document.getElementById('btn-repeat-riddle');
+    const charGridEl = document.getElementById('char-grid');
+    const playerNameInput = document.getElementById('player-name-input');
+    const saveRecordStatus = document.getElementById('save-record-status');
+    const recordsListEl = document.getElementById('records-list');
+
+    // Rekor Yönetimi (İsimli Rekorlar)
+    let records = JSON.parse(localStorage.getItem('masal_named_records') || '[]');
+    if (!Array.isArray(records)) records = [];
+    let currentRecordSaved = false;
+    let previousStateBeforeRecords = 'START';
+
+    function getTopScore() {
+        if (!records.length) return 0;
+        return Math.max(...records.map(r => Number(r.score) || 0));
+    }
+
+    function updateBestScoreDisplay() {
+        const top = Math.max(getTopScore(), score);
+        bestEl.textContent = top;
+    }
+
+    function renderRecordsList() {
+        const sorted = [...records].sort((a, b) => b.score - a.score).slice(0, 8);
+        recordsListEl.innerHTML = '';
+        if (!sorted.length) {
+            const li = document.createElement('li');
+            li.className = 'record-item';
+            li.textContent = 'Henüz kayıtlı rekor yok. İlk rekoru sen yaz!';
+            recordsListEl.appendChild(li);
+            return;
+        }
+
+        const medals = ['🥇', '🥈', '🥉'];
+        sorted.forEach((rec, idx) => {
+            const li = document.createElement('li');
+            li.className = 'record-item';
+            const rank = medals[idx] || `${idx + 1}.`;
+            li.innerHTML = `<span>${rank} ${escapeHtml(rec.name)}</span><span>⭐ ${rec.score}</span>`;
+            recordsListEl.appendChild(li);
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function saveCurrentScoreRecord() {
+        if (currentRecordSaved) {
+            saveRecordStatus.textContent = 'Bu oyun puanı zaten kaydedildi!';
+            return;
+        }
+        const rawName = (playerNameInput.value || '').trim();
+        const finalName = rawName || 'Minik Koşucu';
+        records.push({
+            name: finalName,
+            score: score,
+            date: new Date().toLocaleDateString('tr-TR')
+        });
+        records.sort((a, b) => b.score - a.score);
+        records = records.slice(0, 15);
+        localStorage.setItem('masal_named_records', JSON.stringify(records));
+        currentRecordSaved = true;
+        updateBestScoreDisplay();
+        renderRecordsList();
+        saveRecordStatus.textContent = `✅ ${finalName} (${score} puan) rekora eklendi!`;
+    }
+
+    // Türkçe Kadın Sesi Sistemi
+    let preferredFemaleVoice = null;
+    let currentSpeechText = '';
+    let speechWatchdog = null;
+
+    function loadTurkishFemaleVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || !voices.length) return;
+
+        const trVoices = voices.filter(v =>
+            (v.lang && v.lang.toLowerCase().includes('tr')) ||
+            (v.name && v.name.toLowerCase().includes('turk'))
+        );
+
+        const femaleKeywords = ['emel', 'yelda', 'seda', 'filiz', 'female', 'kadın', 'woman', 'natural', 'online'];
+        preferredFemaleVoice =
+            trVoices.find(v => femaleKeywords.some(kw => v.name.toLowerCase().includes(kw)) && !v.name.toLowerCase().includes('ahmet') && !v.name.toLowerCase().includes('tolga')) ||
+            trVoices.find(v => !v.name.toLowerCase().includes('ahmet') && !v.name.toLowerCase().includes('tolga') && !v.name.toLowerCase().includes('male')) ||
+            trVoices[0] ||
+            null;
+    }
+
+    if ('speechSynthesis' in window) {
+        loadTurkishFemaleVoice();
+        window.speechSynthesis.onvoiceschanged = loadTurkishFemaleVoice;
+    }
+
+    function stopSpeech() {
+        clearTimeout(speechWatchdog);
+        if ('speechSynthesis' in window) {
+            try {
+                window.speechSynthesis.cancel();
+            } catch (e) {}
+        }
+    }
+
+    function speakTurkishFemale(text, onDone) {
+        stopSpeech();
+        if (!('speechSynthesis' in window)) {
+            if (onDone) onDone();
+            return;
+        }
+
+        loadTurkishFemaleVoice();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'tr-TR';
+        if (preferredFemaleVoice) {
+            utterance.voice = preferredFemaleVoice;
+        }
+        utterance.rate = 0.92;
+        utterance.pitch = 1.18;
+        utterance.volume = 1.0;
+
+        let completed = false;
+        const finish = () => {
+            if (completed) return;
+            completed = true;
+            clearTimeout(speechWatchdog);
+            if (onDone) onDone();
+        };
+
+        utterance.onend = finish;
+        utterance.onerror = finish;
+
+        try {
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utterance);
+        } catch (e) {
+            finish();
+            return;
+        }
+
+        const estimatedMs = Math.min(8000, Math.max(2200, text.length * 85));
+        speechWatchdog = setTimeout(finish, estimatedMs);
+    }
+
+    repeatRiddleBtn.addEventListener('click', () => {
+        if (currentSpeechText) {
+            speakTurkishFemale(currentSpeechText);
+        }
+    });
+
+    // Ses Efektleri
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
+    function playSound(type) {
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'jump') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.16);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.16);
+        } else if (type === 'star') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(587.33, now);
+            osc.frequency.setValueAtTime(880, now + 0.08);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.22);
+        } else if (type === 'win') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
+        } else if (type === 'bump') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+        }
+    }
+
+    // Karakterler ve Her Yeni Oyunda Sıfırlanan Ödül Sistemi
+    const ALL_CHARACTERS = [
+        { id: 'unicorn', name: 'Unicorn', unlockedByDefault: true },
+        { id: 'bunny', name: 'Tavşan', unlockedByDefault: true },
+        { id: 'kitty', name: 'Kedi', unlockedByDefault: true },
+        { id: 'hedgehog', name: 'Kirpi', unlockedByDefault: false },
+        { id: 'giraffe', name: 'Zürafa', unlockedByDefault: false },
+        { id: 'elephant', name: 'Fil', unlockedByDefault: false },
+        { id: 'lion', name: 'Aslan', unlockedByDefault: false },
+        { id: 'ostrich', name: 'Devekuşu', unlockedByDefault: false }
+    ];
+
+    const DEFAULT_UNLOCKED = ['unicorn', 'bunny', 'kitty'];
+    const rewardCharactersPool = ['hedgehog', 'giraffe', 'elephant', 'lion', 'ostrich'];
+
+    let unlockedChars = [...DEFAULT_UNLOCKED];
+    let selectedChar = 'unicorn';
+    let lastRewardCharId = null;
+
+    function resetRunRewards() {
+        unlockedChars = [...DEFAULT_UNLOCKED];
+        if (!unlockedChars.includes(selectedChar)) {
+            selectedChar = 'unicorn';
+        }
+        lastRewardCharId = null;
+        renderCharacterGrid();
+    }
+
+    function updateUnlockedCounter() {
+        unlockedCountEl.textContent = `${unlockedChars.length}/${ALL_CHARACTERS.length}`;
+    }
+
+    function renderCharacterGrid() {
+        charGridEl.innerHTML = '';
+        ALL_CHARACTERS.forEach(charObj => {
+            const isUnlocked = unlockedChars.includes(charObj.id);
+            const isSelected = selectedChar === charObj.id && isUnlocked;
+
+            const card = document.createElement('div');
+            card.className = 'char-card' +
+                (isSelected ? ' selected' : '') +
+                (!isUnlocked ? ' locked' : '');
+
+            if (!isUnlocked) {
+                const lockTag = document.createElement('span');
+                lockTag.className = 'lock-tag';
+                lockTag.textContent = '🔒 Ödül';
+                card.appendChild(lockTag);
+            }
+
+            const miniCanvas = document.createElement('canvas');
+            miniCanvas.width = 38;
+            miniCanvas.height = 38;
+            miniCanvas.className = 'char-icon-box';
+            const mCtx = miniCanvas.getContext('2d');
+            drawCharacter(mCtx, 19, 24, charObj.id, 0, true, 0.58);
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'char-name';
+            nameSpan.textContent = charObj.name;
+
+            card.appendChild(miniCanvas);
+            card.appendChild(nameSpan);
+
+            if (isUnlocked) {
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectedChar = charObj.id;
+                    renderCharacterGrid();
+                });
+            }
+
+            charGridEl.appendChild(card);
+        });
+        updateUnlockedCounter();
+    }
+
+    function grantRewardCharacter() {
+        const lockedPool = rewardCharactersPool.filter(id => !unlockedChars.includes(id));
+        let chosenId;
+        if (lockedPool.length > 0) {
+            chosenId = lockedPool[Math.floor(Math.random() * lockedPool.length)];
+            unlockedChars.push(chosenId);
+            renderCharacterGrid();
+        } else {
+            chosenId = rewardCharactersPool[Math.floor(Math.random() * rewardCharactersPool.length)];
+        }
+
+        lastRewardCharId = chosenId;
+        const charInfo = ALL_CHARACTERS.find(c => c.id === chosenId);
+
+        rewardCtx.clearRect(0, 0, rewardCanvas.width, rewardCanvas.height);
+        drawCharacter(rewardCtx, 48, 52, chosenId, 0, true, 1.1);
+
+        const allUnlockedNow = lockedPool.length === 0;
+        document.getElementById('reward-title').textContent = allUnlockedNow
+            ? `🌟 Sürpriz Dost: ${charInfo.name}!`
+            : `🎉 Yeni Karakter: ${charInfo.name}!`;
+        document.getElementById('reward-desc').textContent = allUnlockedNow
+            ? `Bu oyundaki tüm ödül karakterlerini açtın! ${charInfo.name} seninle!`
+            : `${charInfo.name} bu oyunda açıldı! İstersen hemen seçip oynayabilirsin.`;
+
+        setGameState('REWARD');
+
+        const rewardSpeech = allUnlockedNow
+            ? `Harika! Bu oyundaki tüm ödül karakterlerini açtın! İşte ${charInfo.name}!`
+            : `Tebrikler! Doğru bildin ve ödül olarak ${charInfo.name} karakterini kazandın!`;
+        currentSpeechText = rewardSpeech;
+        speakTurkishFemale(rewardSpeech);
+    }
+
+    // 4 Şıklı ve Sembollü Bilmeceler
+    const riddlesPool = [
+        {
+            q: "Dört ayağı vardır ama yürüyemez, üzerinde yemek yeriz. Nedir bu?",
+            correct: { text: "Masa", symbol: "🪑" },
+            wrong: [
+                { text: "Köpek", symbol: "🐶" },
+                { text: "Araba", symbol: "🚗" },
+                { text: "Balon", symbol: "🎈" }
+            ]
+        },
+        {
+            q: "Dalda durur, el gibi sallanır, rüzgar esince hışır hışır ses çıkarır. Nedir bu?",
+            correct: { text: "Yaprak", symbol: "🍃" },
+            wrong: [
+                { text: "Taş", symbol: "🪨" },
+                { text: "Saat", symbol: "⏰" },
+                { text: "Kitap", symbol: "📘" }
+            ]
+        },
+        {
+            q: "Gündüzleri gökyüzünde parlar, dünyamızı ısıtır ve aydınlatır. Nedir bu?",
+            correct: { text: "Güneş", symbol: "☀️" },
+            wrong: [
+                { text: "Yastık", symbol: "🛏️" },
+                { text: "Şemsiye", symbol: "☂️" },
+                { text: "Ayakkabı", symbol: "👟" }
+            ]
+        },
+        {
+            q: "Dışı yeşil, içi kırmızıdır; çekirdekleri siyah ve çok suludur. Nedir bu?",
+            correct: { text: "Karpuz", symbol: "🍉" },
+            wrong: [
+                { text: "Patates", symbol: "🥔" },
+                { text: "Çorap", symbol: "🧦" },
+                { text: "Kalem", symbol: "✏️" }
+            ]
+        },
+        {
+            q: "Uzun kulakları vardır, havucu çok sever ve zıplayarak yürür. Kimdir bu?",
+            correct: { text: "Tavşan", symbol: "🐰" },
+            wrong: [
+                { text: "Kaplumbağa", symbol: "🐢" },
+                { text: "Balık", symbol: "🐟" },
+                { text: "Uçak", symbol: "✈️" }
+            ]
+        },
+        {
+            q: "Kanatları var ama uçamaz, buzların üzerinde yaşar ve çok güzel yüzer. Kimdir bu?",
+            correct: { text: "Penguen", symbol: "🐧" },
+            wrong: [
+                { text: "Kelebek", symbol: "🦋" },
+                { text: "Elma", symbol: "🍎" },
+                { text: "Top", symbol: "⚽" }
+            ]
+        },
+        {
+            q: "Gökyüzünde pamuk gibi süzülür, yağmur yağdırır. Nedir bu?",
+            correct: { text: "Bulut", symbol: "☁️" },
+            wrong: [
+                { text: "Halı", symbol: "🟫" },
+                { text: "Kedi", symbol: "🐱" },
+                { text: "Muz", symbol: "🍌" }
+            ]
+        },
+        {
+            q: "Sarı renktedir, maymunlar onu yemeyi çok sever. Nedir bu?",
+            correct: { text: "Muz", symbol: "🍌" },
+            wrong: [
+                { text: "Havuç", symbol: "🥕" },
+                { text: "Ay", symbol: "🌙" },
+                { text: "Çilek", symbol: "🍓" }
+            ]
+        },
+        {
+            q: "Geceleri gökyüzünde parlar, bazen hilal bazen tam yuvarlak olur. Nedir bu?",
+            correct: { text: "Ay", symbol: "🌙" },
+            wrong: [
+                { text: "Top", symbol: "⚽" },
+                { text: "Karpuz", symbol: "🍉" },
+                { text: "Arı", symbol: "🐝" }
+            ]
+        },
+        {
+            q: "Çiçeklerden bal toplar, vız vız diye uçar. Kimdir bu?",
+            correct: { text: "Arı", symbol: "🐝" },
+            wrong: [
+                { text: "Kurbağa", symbol: "🐸" },
+                { text: "Fil", symbol: "🐘" },
+                { text: "Tren", symbol: "🚂" }
+            ]
+        },
+        {
+            q: "Yağmur yağınca açılır, bizi ıslanmaktan korur. Nedir bu?",
+            correct: { text: "Şemsiye", symbol: "☂️" },
+            wrong: [
+                { text: "Çorap", symbol: "🧦" },
+                { text: "Güneş", symbol: "☀️" },
+                { text: "Kuş", symbol: "🐦" }
+            ]
+        },
+        {
+            q: "Çok uzun bir boynu vardır, ağaçların en tepesindeki yaprakları yer. Kimdir bu?",
+            correct: { text: "Zürafa", symbol: "🦒" },
+            wrong: [
+                { text: "Kirpi", symbol: "🦔" },
+                { text: "Balık", symbol: "🐟" },
+                { text: "Aslan", symbol: "🦁" }
+            ]
+        }
+    ];
+
+    // Harf Tamamlama Soruları
+    const letterQuestionsPool = [
+        { template: "ARA_A", spokenWord: "araba", answer: "B", distractors: ["M", "T", "K"] },
+        { template: "GÜNE_", spokenWord: "güneş", answer: "Ş", distractors: ["S", "L", "R"] },
+        { template: "KİTA_", spokenWord: "kitap", answer: "P", distractors: ["B", "D", "M"] },
+        { template: "BAL_K", spokenWord: "balık", answer: "I", distractors: ["İ", "A", "U"] },
+        { template: "KELEBE_", spokenWord: "kelebek", answer: "K", distractors: ["G", "H", "N"] },
+        { template: "TAVŞA_", spokenWord: "tavşan", answer: "N", distractors: ["M", "R", "L"] },
+        { template: "ÇİLE_", spokenWord: "çilek", answer: "K", distractors: ["T", "P", "S"] },
+        { template: "BULU_", spokenWord: "bulut", answer: "T", distractors: ["D", "K", "P"] },
+        { template: "ASLA_", spokenWord: "aslan", answer: "N", distractors: ["M", "L", "R"] },
+        { template: "YILD_Z", spokenWord: "yıldız", answer: "I", distractors: ["İ", "E", "O"] }
+    ];
+
+    let usedRiddleIndices = [];
+    let usedLetterIndices = [];
+    let questionCycleIndex = 0;
+
+    function generateMathQuestion1To10() {
+        const isAddition = Math.random() < 0.5;
+        let a, b, ans, displayQ, spokenQ;
+
+        if (isAddition) {
+            a = Math.floor(Math.random() * 8) + 1;
+            const maxB = Math.min(9, 10 - a);
+            b = Math.floor(Math.random() * maxB) + 1;
+            ans = a + b;
+            displayQ = `${a} + ${b} = ?`;
+            spokenQ = `Matematik zamanı! ${a} artı ${b} kaç eder?`;
+        } else {
+            a = Math.floor(Math.random() * 8) + 3;
+            b = Math.floor(Math.random() * (a - 1)) + 1;
+            ans = a - b;
+            displayQ = `${a} - ${b} = ?`;
+            spokenQ = `Matematik zamanı! ${a} eksi ${b} kaç eder?`;
+        }
+
+        const allNums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(n => n !== ans);
+        const pickedWrong = allNums.sort(() => Math.random() - 0.5).slice(0, 3);
+
+        const options = [
+            { label: String(ans), symbol: "🔢", speechText: String(ans), isCorrect: true },
+            ...pickedWrong.map(num => ({
+                label: String(num),
+                symbol: "🔢",
+                speechText: String(num),
+                isCorrect: false
+            }))
+        ].sort(() => Math.random() - 0.5);
+
+        return {
+            modeClass: 'math-mode',
+            title: '🔢 Matematik Zamanı! (+Ödül)',
+            question: displayQ,
+            letterWord: '',
+            spokenPrompt: `${spokenQ} Seçenekler: ${options.map(o => o.speechText).join(', ')}`,
+            answerSpeech: String(ans),
+            options
+        };
+    }
+
+    function buildQuestionPayload() {
+        const mode = questionCycleIndex % 3;
+        questionCycleIndex++;
+
+        if (mode === 0) {
+            if (usedRiddleIndices.length >= riddlesPool.length) {
+                usedRiddleIndices = [];
+            }
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * riddlesPool.length);
+            } while (usedRiddleIndices.includes(idx));
+            usedRiddleIndices.push(idx);
+
+            const r = riddlesPool[idx];
+            const options = [
+                { label: `${r.correct.symbol} ${r.correct.text}`, symbol: r.correct.symbol, speechText: r.correct.text, isCorrect: true },
+                ...r.wrong.map(w => ({
+                    label: `${w.symbol} ${w.text}`,
+                    symbol: w.symbol,
+                    speechText: w.text,
+                    isCorrect: false
+                }))
+            ].sort(() => Math.random() - 0.5);
+
+            return {
+                modeClass: '',
+                title: '🧩 Bilmece Zamanı! (+Ödül)',
+                question: r.q,
+                letterWord: '',
+                spokenPrompt: `Bilmece zamanı! ${r.q} Seçenekler: ${options.map(o => o.speechText).join(', ')}`,
+                answerSpeech: r.correct.text,
+                options
+            };
+        }
+
+        if (mode === 1) {
+            return generateMathQuestion1To10();
+        }
+
+        if (usedLetterIndices.length >= letterQuestionsPool.length) {
+            usedLetterIndices = [];
+        }
+        let lIdx;
+        do {
+            lIdx = Math.floor(Math.random() * letterQuestionsPool.length);
+        } while (usedLetterIndices.includes(lIdx));
+        usedLetterIndices.push(lIdx);
+
+        const item = letterQuestionsPool[lIdx];
+        const options = [
+            { label: `🔤 ${item.answer}`, symbol: "🔤", speechText: item.answer, isCorrect: true },
+            ...item.distractors.map(ch => ({
+                label: `🔤 ${ch}`,
+                symbol: "🔤",
+                speechText: ch,
+                isCorrect: false
+            }))
+        ].sort(() => Math.random() - 0.5);
+
+        return {
+            modeClass: 'letter-mode',
+            title: '🔤 Harf Tamamlama! (+Ödül)',
+            question: 'Boş bırakılan yere hangi harf gelmelidir?',
+            letterWord: item.template,
+            spokenPrompt: `Harf tamamlama zamanı! Boşluklu kelime: ${item.spokenWord}. Hangi harf gelmeli? Seçenekler: ${options.map(o => o.speechText).join(', ')}`,
+            answerSpeech: `${item.answer} harfi`,
+            options
+        };
+    }
+
+    let gameState = 'START';
+    let score = 0;
+    let nextRiddleScore = 50;
+
+    let gameSpeed = 5.2;
+    let lastTime = 0;
+    let countdownTimer = null;
+    let riddleTimeout = null;
+
+    const groundY = 415;
+
+    const player = {
+        x: 130,
+        y: groundY - 64,
+        width: 56,
+        height: 64,
+        vy: 0,
+        gravity: 0.72,
+        jumpForce: -15.2,
+        grounded: true,
+        bouncePhase: 0
+    };
+
+    let obstacles = [];
+    let collectibles = [];
+    let particles = [];
+    let clouds = [
+        { x: 120, y: 80, scale: 1.0, speed: 0.4 },
+        { x: 450, y: 120, scale: 0.8, speed: 0.3 },
+        { x: 760, y: 70, scale: 1.1, speed: 0.5 }
+    ];
+    let spawnTimer = 0;
+    let starTimer = 0;
+
+    function setGameState(newState) {
+        gameState = newState;
+        Object.values(screens).forEach(el => el.classList.remove('active'));
+        if (screens[newState]) {
+            screens[newState].classList.add('active');
+        }
+        pauseBtn.style.display = (newState === 'PLAYING') ? 'block' : 'none';
+        if (newState === 'PLAYING') {
+            lastTime = performance.now();
+        }
+    }
+
+    function startNewGame() {
+        stopSpeech();
+        clearTimeout(riddleTimeout);
+        clearInterval(countdownTimer);
+
+        resetRunRewards();
+
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+
+        if ('speechSynthesis' in window) {
+            try {
+                window.speechSynthesis.resume();
+                const warmup = new SpeechSynthesisUtterance(' ');
+                warmup.volume = 0.01;
+                window.speechSynthesis.speak(warmup);
+            } catch (e) {}
+        }
+
+        score = 0;
+        nextRiddleScore = 50;
+        questionCycleIndex = 0;
+        gameSpeed = 5.2;
+        scoreEl.textContent = '0';
+        updateBestScoreDisplay();
+
+        player.y = groundY - player.height;
+        player.vy = 0;
+        player.grounded = true;
+
+        obstacles = [];
+        collectibles = [];
+        particles = [];
+        spawnTimer = 60;
+        starTimer = 40;
+
+        setGameState('PLAYING');
+    }
+
+    function jump() {
+        if (gameState === 'PLAYING' && player.grounded) {
+            player.vy = player.jumpForce;
+            player.grounded = false;
+            playSound('jump');
+            createParticles(player.x + 25, player.y + player.height, '#ffffff', 8);
+        }
+    }
+
+    function createParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x,
+                y,
+                vx: (Math.random() - 0.5) * 6,
+                vy: (Math.random() - 0.5) * 6 - 2,
+                size: Math.random() * 6 + 3,
+                color,
+                life: 1
+            });
+        }
+    }
+
+    function triggerQuestionScreen() {
+        setGameState('RIDDLE');
+
+        const qData = buildQuestionPayload();
+        const riddleBox = document.getElementById('riddle-box');
+        const riddleTitle = document.getElementById('riddle-title');
+        const questionEl = document.getElementById('riddle-question');
+        const letterWordBox = document.getElementById('letter-word-box');
+        const optionsDiv = document.getElementById('riddle-options');
+        const feedbackEl = document.getElementById('riddle-feedback');
+
+        riddleBox.classList.remove('math-mode', 'letter-mode');
+        if (qData.modeClass) {
+            riddleBox.classList.add(qData.modeClass);
+        }
+
+        riddleTitle.textContent = qData.title;
+        questionEl.textContent = qData.question;
+
+        if (qData.letterWord) {
+            letterWordBox.style.display = 'inline-block';
+            letterWordBox.textContent = qData.letterWord;
+        } else {
+            letterWordBox.style.display = 'none';
+            letterWordBox.textContent = '';
+        }
+
+        optionsDiv.innerHTML = '';
+        feedbackEl.textContent = '';
+
+        currentSpeechText = qData.spokenPrompt;
+        speakTurkishFemale(currentSpeechText);
+
+        let answered = false;
+
+        qData.options.forEach(choice => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.type = 'button';
+            btn.textContent = choice.label;
+            btn.onclick = () => {
+                if (answered) return;
+                answered = true;
+
+                const allBtns = optionsDiv.querySelectorAll('button');
+                allBtns.forEach(b => b.disabled = true);
+
+                obstacles = obstacles.filter(obs => obs.x > player.x + 320);
+                player.y = groundY - player.height;
+                player.vy = 0;
+                player.grounded = true;
+
+                if (choice.isCorrect) {
+                    btn.classList.add('correct');
+                    feedbackEl.style.color = '#2b9348';
+                    feedbackEl.textContent = '🎉 Harikasın! Doğru cevap — Ödül ekranı açılıyor!';
+                    playSound('win');
+
+                    let rewardShown = false;
+                    const openReward = () => {
+                        if (rewardShown) return;
+                        rewardShown = true;
+                        riddleTimeout = setTimeout(() => {
+                            grantRewardCharacter();
+                        }, 250);
+                    };
+
+                    speakTurkishFemale(`Harikasın! Doğru cevap ${qData.answerSpeech}! Şimdi ödül zamanı!`, openReward);
+                    setTimeout(openReward, 2600);
+                } else {
+                    btn.classList.add('wrong');
+                    allBtns.forEach(b => {
+                        if (b.textContent === qData.options.find(o => o.isCorrect).label) {
+                            b.classList.add('correct');
+                        }
+                    });
+                    feedbackEl.style.color = '#d90429';
+                    feedbackEl.textContent = `😊 Doğru cevap: "${qData.answerSpeech}" idi! Devam edelim!`;
+                    playSound('bump');
+
+                    let countdownStarted = false;
+                    const proceedToCountdown = () => {
+                        if (countdownStarted) return;
+                        countdownStarted = true;
+                        riddleTimeout = setTimeout(() => {
+                            startCountdown();
+                        }, 300);
+                    };
+
+                    speakTurkishFemale(`Doğru cevap ${qData.answerSpeech} idi. Haydi devam edelim!`, proceedToCountdown);
+                    setTimeout(proceedToCountdown, 2600);
+                }
+            };
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function startCountdown() {
+        stopSpeech();
+        setGameState('COUNTDOWN');
+        let count = 3;
+        countdownDisplay.textContent = count;
+
+        clearInterval(countdownTimer);
+        countdownTimer = setInterval(() => {
+            count--;
+            if (count > 0) {
+                countdownDisplay.textContent = count;
+                countdownDisplay.style.animation = 'none';
+                countdownDisplay.offsetHeight;
+                countdownDisplay.style.animation = 'pop 0.5s ease';
+            } else {
+                clearInterval(countdownTimer);
+                lastTime = performance.now();
+                setGameState('PLAYING');
+            }
+        }, 700);
+    }
+
+    function openGameOverScreen() {
+        currentRecordSaved = false;
+        saveRecordStatus.textContent = '';
+        finalScoreText.textContent = `Toplam Puanın: ${score} ⭐`;
+        updateBestScoreDisplay();
+        setGameState('GAMEOVER');
+    }
+
+    document.getElementById('btn-start').addEventListener('click', startNewGame);
+    document.getElementById('btn-restart').addEventListener('click', startNewGame);
+    document.getElementById('btn-save-record').addEventListener('click', saveCurrentScoreRecord);
+
+    recordsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (gameState !== 'RECORDS') {
+            previousStateBeforeRecords = gameState;
+            renderRecordsList();
+            setGameState('RECORDS');
+        }
+    });
+
+    document.getElementById('btn-gameover-records').addEventListener('click', () => {
+        previousStateBeforeRecords = 'GAMEOVER';
+        renderRecordsList();
+        setGameState('RECORDS');
+    });
+
+    document.getElementById('btn-close-records').addEventListener('click', () => {
+        setGameState(previousStateBeforeRecords || 'START');
+    });
+
+    pauseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (gameState === 'PLAYING') {
+            setGameState('PAUSED');
+        }
+    });
+
+    document.getElementById('btn-resume').addEventListener('click', () => {
+        if (gameState === 'PAUSED') {
+            startCountdown();
+        }
+    });
+
+    document.getElementById('btn-pause-char').addEventListener('click', () => {
+        stopSpeech();
+        renderCharacterGrid();
+        setGameState('START');
+    });
+
+    document.getElementById('btn-gameover-char').addEventListener('click', () => {
+        stopSpeech();
+        renderCharacterGrid();
+        setGameState('START');
+    });
+
+    document.getElementById('btn-reward-equip').addEventListener('click', () => {
+        if (lastRewardCharId && unlockedChars.includes(lastRewardCharId)) {
+            selectedChar = lastRewardCharId;
+            renderCharacterGrid();
+        }
+        startCountdown();
+    });
+
+    document.getElementById('btn-reward-continue').addEventListener('click', () => {
+        startCountdown();
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (document.activeElement === playerNameInput) return;
+
+        if (e.code === 'Space') {
+            e.preventDefault();
+            if (gameState === 'START') {
+                startNewGame();
+            } else if (gameState === 'PLAYING') {
+                jump();
+            }
+        } else if (e.code === 'Enter') {
+            if (gameState === 'START') {
+                e.preventDefault();
+                startNewGame();
+            }
+        } else if (e.code === 'KeyP' || e.code === 'Escape') {
+            if (gameState === 'PLAYING') {
+                setGameState('PAUSED');
+            } else if (gameState === 'PAUSED') {
+                startCountdown();
+            }
+        }
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (gameState === 'PLAYING') {
+            jump();
+        }
+    }, { passive: false });
+
+    canvas.addEventListener('mousedown', (e) => {
+        if (e.button === 0 && gameState === 'PLAYING') {
+            jump();
+        }
+    });
+
+    function update(dt) {
+        clouds.forEach(c => {
+            c.x -= c.speed * dt;
+            if (c.x < -120) c.x = canvas.width + 100;
+        });
+
+        if (gameState !== 'PLAYING') return;
+
+        gameSpeed = Math.min(8.5, 5.2 + score * 0.008);
+
+        player.vy += player.gravity * dt;
+        player.y += player.vy * dt;
+
+        if (player.y >= groundY - player.height) {
+            player.y = groundY - player.height;
+            player.vy = 0;
+            player.grounded = true;
+            player.bouncePhase += 0.22 * dt;
+        }
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+            const isCloudObstacle = Math.random() > 0.65;
+            obstacles.push({
+                x: canvas.width + 40,
+                y: isCloudObstacle ? groundY - 52 : groundY - 48,
+                width: 44,
+                height: 46,
+                type: isCloudObstacle ? 'cloud' : 'mushroom',
+                passed: false
+            });
+            spawnTimer = Math.floor(85 + Math.random() * 55);
+        }
+
+        starTimer -= dt;
+        if (starTimer <= 0) {
+            const rewards = ['star', 'candy', 'heart'];
+            collectibles.push({
+                x: canvas.width + 40,
+                y: groundY - (75 + Math.random() * 85),
+                size: 34,
+                type: rewards[Math.floor(Math.random() * rewards.length)],
+                bob: Math.random() * Math.PI * 2
+            });
+            starTimer = Math.floor(55 + Math.random() * 45);
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            const obs = obstacles[i];
+            obs.x -= gameSpeed * dt;
+
+            if (!obs.passed && obs.x + obs.width < player.x) {
+                obs.passed = true;
+                score += 10;
+                scoreEl.textContent = score;
+                updateBestScoreDisplay();
+            }
+
+            const pad = 12;
+            if (
+                player.x + pad < obs.x + obs.width - pad &&
+                player.x + player.width - pad > obs.x + pad &&
+                player.y + pad < obs.y + obs.height - pad &&
+                player.y + player.height - pad > obs.y + pad
+            ) {
+                playSound('bump');
+                createParticles(player.x + 28, player.y + 32, '#ff4d8d', 18);
+                openGameOverScreen();
+                return;
+            }
+
+            if (obs.x < -80) {
+                obstacles.splice(i, 1);
+            }
+        }
+
+        for (let i = collectibles.length - 1; i >= 0; i--) {
+            const item = collectibles[i];
+            item.x -= gameSpeed * dt;
+            item.bob += 0.1 * dt;
+
+            const dist = Math.hypot(
+                (player.x + player.width / 2) - item.x,
+                (player.y + player.height / 2) - item.y
+            );
+
+            if (dist < 46) {
+                score += 5;
+                scoreEl.textContent = score;
+                updateBestScoreDisplay();
+                playSound('star');
+                createParticles(item.x, item.y, '#ffd166', 10);
+                collectibles.splice(i, 1);
+                continue;
+            }
+
+            if (item.x < -60) {
+                collectibles.splice(i, 1);
+            }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= 0.03 * dt;
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        if (score >= nextRiddleScore) {
+            nextRiddleScore = Math.floor(score / 50) * 50 + 50;
+            triggerQuestionScreen();
+        }
+    }
+
+    function drawCloud(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.arc(24, -8, 32, 0, Math.PI * 2);
+        ctx.arc(54, 0, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawCharacter(tCtx, cx, cy, type, phase, grounded, scale = 1) {
+        tCtx.save();
+        tCtx.globalAlpha = 1.0;
+        tCtx.translate(cx, cy);
+        tCtx.scale(scale, scale);
+
+        const legSwing = grounded ? Math.sin(phase * 1.4) * 7 : 6;
+
+        if (type === 'unicorn') {
+            const maneColors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#9b5de5'];
+            maneColors.forEach((col, i) => {
+                tCtx.fillStyle = col;
+                tCtx.beginPath();
+                tCtx.arc(-18 - (i % 2) * 3, -14 + i * 6, 8, 0, Math.PI * 2);
+                tCtx.fill();
+            });
+
+            tCtx.fillStyle = '#ff70a6';
+            tCtx.beginPath();
+            tCtx.ellipse(-28, 10, 12, 7, -0.4, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ffffff';
+            tCtx.strokeStyle = '#d8b4e2';
+            tCtx.lineWidth = 2.5;
+            tCtx.beginPath();
+            tCtx.roundRect(-14 + legSwing, 14, 9, 18, 4);
+            tCtx.roundRect(6 - legSwing, 14, 9, 18, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#ff70a6';
+            tCtx.fillRect(-14 + legSwing, 27, 9, 5);
+            tCtx.fillRect(6 - legSwing, 27, 9, 5);
+
+            tCtx.fillStyle = '#ffffff';
+            tCtx.beginPath();
+            tCtx.ellipse(-2, 8, 22, 16, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(10, -10, 17, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#ffe5ec';
+            tCtx.beginPath();
+            tCtx.ellipse(22, -7, 9, 7, 0, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ffbe0b';
+            tCtx.beginPath();
+            tCtx.moveTo(12, -24);
+            tCtx.lineTo(22, -42);
+            tCtx.lineTo(20, -22);
+            tCtx.closePath();
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ffffff';
+            tCtx.beginPath();
+            tCtx.moveTo(2, -22);
+            tCtx.lineTo(4, -34);
+            tCtx.lineTo(10, -24);
+            tCtx.closePath();
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(13, -12, 3.2, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.fillStyle = '#ffffff';
+            tCtx.beginPath();
+            tCtx.arc(14, -13, 1.2, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ff8fab';
+            tCtx.beginPath();
+            tCtx.arc(18, -5, 3.5, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'bunny') {
+            tCtx.fillStyle = '#ffffff';
+            tCtx.strokeStyle = '#adb5bd';
+            tCtx.lineWidth = 2;
+            tCtx.beginPath();
+            tCtx.arc(-22, 12, 8, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#ffffff';
+            tCtx.beginPath();
+            tCtx.ellipse(-4, -34, 6, 17, -0.15, 0, Math.PI * 2);
+            tCtx.ellipse(6, -34, 6, 17, 0.15, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#ffb3c6';
+            tCtx.beginPath();
+            tCtx.ellipse(-4, -34, 3, 12, -0.15, 0, Math.PI * 2);
+            tCtx.ellipse(6, -34, 3, 12, 0.15, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ffffff';
+            tCtx.beginPath();
+            tCtx.ellipse(-10 + legSwing, 26, 10, 6, 0, 0, Math.PI * 2);
+            tCtx.ellipse(10 - legSwing, 26, 10, 6, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.ellipse(0, 10, 19, 17, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(4, -10, 18, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(11, -12, 3.2, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.fillStyle = '#ffffff';
+            tCtx.beginPath();
+            tCtx.arc(12, -13, 1.2, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ff70a6';
+            tCtx.beginPath();
+            tCtx.arc(20, -8, 3.5, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ffccd5';
+            tCtx.beginPath();
+            tCtx.arc(13, -5, 4, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'kitty') {
+            tCtx.strokeStyle = '#f77f00';
+            tCtx.lineWidth = 6;
+            tCtx.lineCap = 'round';
+            tCtx.beginPath();
+            tCtx.moveTo(-18, 12);
+            tCtx.quadraticCurveTo(-32, 0, -26, -12);
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#fcbf49';
+            tCtx.strokeStyle = '#e36414';
+            tCtx.lineWidth = 2.5;
+            tCtx.beginPath();
+            tCtx.roundRect(-12 + legSwing, 16, 9, 15, 4);
+            tCtx.roundRect(6 - legSwing, 16, 9, 15, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.ellipse(0, 10, 19, 16, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.moveTo(-10, -20);
+            tCtx.lineTo(-8, -34);
+            tCtx.lineTo(2, -24);
+            tCtx.moveTo(4, -24);
+            tCtx.lineTo(14, -34);
+            tCtx.lineTo(18, -18);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(4, -10, 18, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(11, -12, 3.2, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.fillStyle = '#ffffff';
+            tCtx.beginPath();
+            tCtx.arc(12, -13, 1.2, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ff595e';
+            tCtx.beginPath();
+            tCtx.arc(20, -8, 3, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.strokeStyle = '#5c4033';
+            tCtx.lineWidth = 1.8;
+            tCtx.beginPath();
+            tCtx.moveTo(16, -7); tCtx.lineTo(26, -9);
+            tCtx.moveTo(16, -5); tCtx.lineTo(26, -4);
+            tCtx.stroke();
+
+        } else if (type === 'hedgehog') {
+            tCtx.fillStyle = '#6f4518';
+            tCtx.strokeStyle = '#432818';
+            tCtx.lineWidth = 2.5;
+            for (let a = -2.7; a <= 0.2; a += 0.35) {
+                tCtx.beginPath();
+                tCtx.moveTo(-4 + Math.cos(a) * 16, 4 + Math.sin(a) * 14);
+                tCtx.lineTo(-4 + Math.cos(a) * 28, 4 + Math.sin(a) * 26);
+                tCtx.lineTo(-4 + Math.cos(a + 0.16) * 16, 4 + Math.sin(a + 0.16) * 14);
+                tCtx.closePath();
+                tCtx.fill();
+                tCtx.stroke();
+            }
+
+            tCtx.fillStyle = '#d4a373';
+            tCtx.beginPath();
+            tCtx.roundRect(-10 + legSwing, 18, 8, 12, 4);
+            tCtx.roundRect(6 - legSwing, 18, 8, 12, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#e6ccb2';
+            tCtx.beginPath();
+            tCtx.ellipse(2, 8, 22, 16, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#ddb892';
+            tCtx.beginPath();
+            tCtx.arc(6, -10, 6, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(11, -2, 3, 0, Math.PI * 2);
+            tCtx.arc(24, 6, 4, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ff8fab';
+            tCtx.beginPath();
+            tCtx.arc(15, 5, 3.5, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'giraffe') {
+            tCtx.strokeStyle = '#d4a373';
+            tCtx.lineWidth = 3;
+            tCtx.beginPath();
+            tCtx.moveTo(-20, 8);
+            tCtx.lineTo(-28, -4);
+            tCtx.stroke();
+            tCtx.fillStyle = '#bc6c25';
+            tCtx.beginPath();
+            tCtx.arc(-28, -4, 3.5, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#ffd166';
+            tCtx.strokeStyle = '#bc6c25';
+            tCtx.lineWidth = 2.5;
+            tCtx.beginPath();
+            tCtx.roundRect(-14 + legSwing, 12, 7, 20, 3);
+            tCtx.roundRect(6 - legSwing, 12, 7, 20, 3);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.ellipse(-2, 8, 20, 14, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.roundRect(6, -24, 12, 34, 6);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.ellipse(15, -26, 13, 10, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.moveTo(10, -34); tCtx.lineTo(8, -43);
+            tCtx.moveTo(16, -34); tCtx.lineTo(16, -43);
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#bc6c25';
+            tCtx.beginPath();
+            tCtx.arc(-8, 6, 4, 0, Math.PI * 2);
+            tCtx.arc(2, 10, 3.5, 0, Math.PI * 2);
+            tCtx.arc(11, -14, 3, 0, Math.PI * 2);
+            tCtx.arc(12, -4, 3, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(19, -28, 2.8, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'elephant') {
+            tCtx.fillStyle = '#90e0ef';
+            tCtx.strokeStyle = '#0077b6';
+            tCtx.lineWidth = 2.5;
+
+            tCtx.beginPath();
+            tCtx.roundRect(-15 + legSwing, 14, 9, 18, 4);
+            tCtx.roundRect(6 - legSwing, 14, 9, 18, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.ellipse(-2, 8, 22, 17, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(10, -10, 17, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.moveTo(22, -8);
+            tCtx.quadraticCurveTo(34, -6, 30, 8);
+            tCtx.quadraticCurveTo(26, 13, 22, 9);
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#ade8f4';
+            tCtx.beginPath();
+            tCtx.ellipse(2, -10, 10, 14, -0.2, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(15, -13, 3, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.fillStyle = '#ff8fab';
+            tCtx.beginPath();
+            tCtx.arc(18, -6, 3.5, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'lion') {
+            tCtx.strokeStyle = '#b5651d';
+            tCtx.lineWidth = 4;
+            tCtx.beginPath();
+            tCtx.moveTo(-20, 8);
+            tCtx.quadraticCurveTo(-30, 0, -25, -10);
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#f4a261';
+            tCtx.strokeStyle = '#b5651d';
+            tCtx.lineWidth = 2.5;
+            tCtx.beginPath();
+            tCtx.roundRect(-14 + legSwing, 14, 9, 18, 4);
+            tCtx.roundRect(6 - legSwing, 14, 9, 18, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.ellipse(-2, 8, 21, 16, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#e76f51';
+            tCtx.beginPath();
+            tCtx.arc(10, -10, 22, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#f4a261';
+            tCtx.beginPath();
+            tCtx.arc(11, -10, 15, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(2, -22, 5, 0, Math.PI * 2);
+            tCtx.arc(18, -22, 5, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(15, -12, 3, 0, Math.PI * 2);
+            tCtx.arc(23, -7, 3, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'ostrich') {
+            tCtx.strokeStyle = '#e76f51';
+            tCtx.lineWidth = 4;
+            tCtx.lineCap = 'round';
+            tCtx.beginPath();
+            tCtx.moveTo(-4, 16);
+            tCtx.lineTo(-8 + legSwing, 32);
+            tCtx.moveTo(4, 16);
+            tCtx.lineTo(8 - legSwing, 32);
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#4a4e69';
+            tCtx.strokeStyle = '#22223b';
+            tCtx.lineWidth = 2.5;
+            tCtx.beginPath();
+            tCtx.ellipse(-4, 8, 22, 15, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#f8f9fa';
+            tCtx.beginPath();
+            tCtx.ellipse(-25, 2, 9, 5, -0.5, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.strokeStyle = '#9a8c98';
+            tCtx.lineWidth = 7;
+            tCtx.beginPath();
+            tCtx.moveTo(12, 4);
+            tCtx.quadraticCurveTo(18, -14, 14, -26);
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#9a8c98';
+            tCtx.strokeStyle = '#22223b';
+            tCtx.lineWidth = 2;
+            tCtx.beginPath();
+            tCtx.arc(15, -28, 9, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#ffbe0b';
+            tCtx.beginPath();
+            tCtx.moveTo(22, -30);
+            tCtx.lineTo(32, -27);
+            tCtx.lineTo(22, -24);
+            tCtx.closePath();
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(16, -30, 2.5, 0, Math.PI * 2);
+            tCtx.fill();
+        }
+
+        tCtx.restore();
+    }
+
+    function drawObstacle(obs) {
+        ctx.save();
+        const cx = obs.x + obs.width / 2;
+        const cy = obs.y + obs.height / 2;
+        ctx.translate(cx, cy);
+
+        if (obs.type === 'mushroom') {
+            ctx.fillStyle = '#fff3b0';
+            ctx.strokeStyle = '#d4a373';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(-10, 0, 20, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ff4d6d';
+            ctx.strokeStyle = '#c9184a';
+            ctx.beginPath();
+            ctx.arc(0, 2, 22, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-9, -8, 4, 0, Math.PI * 2);
+            ctx.arc(8, -9, 3.5, 0, Math.PI * 2);
+            ctx.arc(0, -14, 3, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillStyle = '#cdb4db';
+            ctx.strokeStyle = '#9d4edd';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(-10, 4, 14, 0, Math.PI * 2);
+            ctx.arc(10, 4, 14, 0, Math.PI * 2);
+            ctx.arc(0, -4, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    function drawCollectible(item, floatY) {
+        ctx.save();
+        ctx.translate(item.x, floatY);
+
+        if (item.type === 'star') {
+            ctx.fillStyle = '#ffbe0b';
+            ctx.strokeStyle = '#fb8500';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const outerAngle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+                const innerAngle = outerAngle + Math.PI / 5;
+                const ox = Math.cos(outerAngle) * 16;
+                const oy = Math.sin(outerAngle) * 16;
+                const ix = Math.cos(innerAngle) * 7;
+                const iy = Math.sin(innerAngle) * 7;
+                if (i === 0) ctx.moveTo(ox, oy);
+                else ctx.lineTo(ox, oy);
+                ctx.lineTo(ix, iy);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else if (item.type === 'candy') {
+            ctx.fillStyle = '#ff70a6';
+            ctx.strokeStyle = '#ff0a54';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-18, -8); ctx.lineTo(-10, 0); ctx.lineTo(-18, 8);
+            ctx.moveTo(18, -8); ctx.lineTo(10, 0); ctx.lineTo(18, 8);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, 0, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        } else {
+            ctx.fillStyle = '#ff4d6d';
+            ctx.beginPath();
+            ctx.arc(-6, -4, 7, 0, Math.PI * 2);
+            ctx.arc(6, -4, 7, 0, Math.PI * 2);
+            ctx.moveTo(-13, -2);
+            ctx.lineTo(0, 14);
+            ctx.lineTo(13, -2);
+            ctx.fill();
+        }
+
+        ctx.restore();
+    }
+
+    function draw() {
+        ctx.globalAlpha = 1.0;
+
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+        skyGrad.addColorStop(0, '#a2d2ff');
+        skyGrad.addColorStop(1, '#fff0f6');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(780, 85, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        clouds.forEach(c => drawCloud(c.x, c.y, c.scale));
+
+        ctx.fillStyle = '#bde0fe';
+        ctx.beginPath();
+        ctx.arc(180, groundY + 40, 180, Math.PI, 0);
+        ctx.arc(550, groundY + 50, 230, Math.PI, 0);
+        ctx.arc(860, groundY + 40, 170, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = '#80ed99';
+        ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+        ctx.fillStyle = '#57cc99';
+        ctx.fillRect(0, groundY, canvas.width, 14);
+
+        collectibles.forEach(item => {
+            const floatY = item.y + Math.sin(item.bob) * 6;
+            drawCollectible(item, floatY);
+        });
+
+        obstacles.forEach(obs => drawObstacle(obs));
+
+        const runBob = player.grounded ? Math.abs(Math.sin(player.bouncePhase)) * 5 : 0;
+        const charCenterX = player.x + player.width / 2;
+        const charCenterY = player.y + player.height / 2 - runBob;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(charCenterX, groundY + 4, 24, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawCharacter(ctx, charCenterX, charCenterY, selectedChar, player.bouncePhase, player.grounded, 1);
+
+        particles.forEach(p => {
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1.0;
+    }
+
+    function gameLoop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const rawDt = (timestamp - lastTime) / 16.667;
+        lastTime = timestamp;
+        const dt = Math.min(rawDt, 2.5);
+
+        update(dt);
+        draw();
+        requestAnimationFrame(gameLoop);
+    }
+
+    updateBestScoreDisplay();
+    renderCharacterGrid();
+    setGameState('START');
+    requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
