@@ -149,45 +149,45 @@
         }
 
         .brand-logo-img {
-            width: clamp(56px, 9.5vw, 92px);
-            height: clamp(56px, 9.5vw, 92px);
+            width: clamp(50px, 8vw, 76px);
+            height: clamp(50px, 8vw, 76px);
             object-fit: cover;
-            border-radius: clamp(14px, 2.2vw, 22px);
+            border-radius: clamp(12px, 2vw, 20px);
             border: 3px solid #ffffff;
             box-shadow: 0 6px 16px rgba(108, 72, 138, 0.22);
-            margin-bottom: 4px;
+            margin-bottom: 3px;
             background: #fff;
         }
 
         h1 {
-            font-size: clamp(1.15rem, 3.4vw, 2.4rem);
+            font-size: clamp(1.1rem, 3.1vw, 2.2rem);
             color: #ff4d8d;
             text-shadow: 2px 2px 0px #ffe0ec;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
         }
 
         p.subtitle {
-            font-size: clamp(0.76rem, 1.85vw, 1.1rem);
+            font-size: clamp(0.72rem, 1.7vw, 1.02rem);
             color: #6d597a;
-            margin-bottom: clamp(6px, 1.2vw, 12px);
+            margin-bottom: clamp(5px, 1vw, 10px);
         }
 
         /* Karakter Seçim Kartları */
         .char-grid {
             display: flex;
-            gap: clamp(5px, 0.9vw, 9px);
-            margin-bottom: clamp(8px, 1.4vw, 14px);
+            gap: clamp(4px, 0.75vw, 8px);
+            margin-bottom: clamp(8px, 1.2vw, 12px);
             flex-wrap: wrap;
             justify-content: center;
-            max-width: 900px;
+            max-width: 1020px;
         }
 
         .char-card {
             background: #ffffff;
             border: 2.5px solid #e9d8fd;
-            border-radius: 14px;
-            padding: clamp(4px, 0.7vw, 7px);
-            width: clamp(62px, 10.2vw, 108px);
+            border-radius: 13px;
+            padding: clamp(3px, 0.6vw, 6px);
+            width: clamp(64px, 8.6vw, 96px);
             cursor: pointer;
             transition: all 0.16s ease;
             box-shadow: 0 4px 10px rgba(107, 70, 193, 0.1);
@@ -213,7 +213,7 @@
             right: -4px;
             background: #ffd166;
             color: #4a3b5c;
-            font-size: clamp(0.55rem, 1vw, 0.68rem);
+            font-size: clamp(0.52rem, 0.9vw, 0.65rem);
             font-weight: 700;
             padding: 1px 5px;
             border-radius: 999px;
@@ -221,8 +221,8 @@
         }
 
         .char-icon-box {
-            width: clamp(32px, 5vw, 44px);
-            height: clamp(32px, 5vw, 44px);
+            width: clamp(42px, 6.2vw, 56px);
+            height: clamp(32px, 4.6vw, 42px);
             margin: 0 auto 2px;
             display: flex;
             align-items: center;
@@ -230,9 +230,11 @@
         }
 
         .char-name {
-            font-size: clamp(0.68rem, 1.45vw, 0.95rem);
+            font-size: clamp(0.62rem, 1.25vw, 0.84rem);
             font-weight: 700;
             color: #553c9a;
+            line-height: 1.15;
+            display: block;
         }
 
         .btn-primary {
@@ -411,8 +413,8 @@
         }
 
         .reward-canvas-wrap {
-            width: clamp(76px, 12vw, 102px);
-            height: clamp(70px, 11vw, 92px);
+            width: clamp(110px, 18vw, 150px);
+            height: clamp(76px, 12vw, 96px);
             margin: 4px auto 6px;
             background: #fff9db;
             border: 3px solid #ffd166;
@@ -514,7 +516,7 @@
         <div class="hud-group">
             <div class="badge">⭐ Puan: <span id="score-val">0</span></div>
             <div class="badge">🏆 En İyi: <span id="best-val">0</span></div>
-            <div class="badge">🐾 <span id="unlocked-count-val">3/8</span></div>
+            <div class="badge">🐾 <span id="unlocked-count-val">3/13</span></div>
             <div id="rocket-status-badge" class="badge rocket-badge" style="display: none;">🚀 Uçuş: <span id="rocket-left-val">10</span></div>
         </div>
         <div class="hud-group">
@@ -527,7 +529,7 @@
     <div id="screen-start" class="overlay active">
         <img src="logo.jpg" alt="ERVA Logosu" class="brand-logo-img" onerror="this.style.display='none'">
         <h1>✨ Masal Diyarı Koşusu ✨</h1>
-        <p class="subtitle">Yıldız, kalp ve 🚀 roket topla! Roket seni <b>10 engel</b> ileri uçurur • İlk soru <b>50 puan</b>da gelir!</p>
+        <p class="subtitle">Her <b>100 puan</b> sonrası soruda ödül karakter açılır • Yavrunla birlikte koş!</p>
 
         <div id="char-grid" class="char-grid"></div>
 
@@ -548,7 +550,7 @@
     <div id="screen-riddle" class="overlay">
         <div id="riddle-box" class="riddle-box">
             <div class="riddle-header">
-                <div id="riddle-title" class="riddle-title">🧩 Bilmece Zamanı! (+Ödül)</div>
+                <div id="riddle-title" class="riddle-title">🧩 Bilmece Zamanı!</div>
                 <button id="btn-repeat-riddle" class="btn-speak" type="button">🔊 Tekrar Dinle</button>
             </div>
             <div id="riddle-question" class="riddle-question">Soru yükleniyor...</div>
@@ -561,14 +563,14 @@
     <!-- 4. Ödül Ekranı -->
     <div id="screen-reward" class="overlay">
         <div class="reward-box">
-            <div class="reward-badge">🎁 DOĞRU CEVAP ÖDÜLÜ!</div>
+            <div class="reward-badge">🎁 100 PUAN ÖDÜLÜ!</div>
             <div class="reward-canvas-wrap">
-                <canvas id="rewardCanvas" width="96" height="88"></canvas>
+                <canvas id="rewardCanvas" width="144" height="92"></canvas>
             </div>
             <div id="reward-title" class="reward-title">Yeni Karakter Kazandın!</div>
-            <div id="reward-desc" class="reward-desc">Bu oyundaki ödül karakterin açıldı!</div>
+            <div id="reward-desc" class="reward-desc">Bu oyundaki ödül karakterin ve yavrusu açıldı!</div>
             <div>
-                <button id="btn-reward-equip" class="btn-secondary" type="button">Bu Karakterle Oyna ✨</button>
+                <button id="btn-reward-equip" class="btn-secondary" type="button">Bu Aileyle Oyna ✨</button>
                 <button id="btn-reward-continue" class="btn-primary" type="button">Devam Et ▶️</button>
             </div>
         </div>
@@ -847,20 +849,28 @@
         }
     }
 
-    // Karakterler ve Her Yeni Oyunda Sıfırlanan Ödül Sistemi
+    // Karakter Aileleri ve Her Yeni Oyunda Sıfırlanan Ödül Sistemi
     const ALL_CHARACTERS = [
-        { id: 'unicorn', name: 'Unicorn', unlockedByDefault: true },
-        { id: 'bunny', name: 'Tavşan', unlockedByDefault: true },
-        { id: 'kitty', name: 'Kedi', unlockedByDefault: true },
-        { id: 'hedgehog', name: 'Kirpi', unlockedByDefault: false },
-        { id: 'giraffe', name: 'Zürafa', unlockedByDefault: false },
-        { id: 'elephant', name: 'Fil', unlockedByDefault: false },
-        { id: 'lion', name: 'Aslan', unlockedByDefault: false },
-        { id: 'ostrich', name: 'Devekuşu', unlockedByDefault: false }
+        { id: 'unicorn', name: 'Unicorn ve Yavrusu', unlockedByDefault: true },
+        { id: 'bunny', name: 'Tavşan ve Yavrusu', unlockedByDefault: true },
+        { id: 'kitty', name: 'Kedi ve Yavrusu', unlockedByDefault: true },
+        { id: 'hedgehog', name: 'Kirpi ve Yavrusu', unlockedByDefault: false },
+        { id: 'giraffe', name: 'Zürafa ve Yavrusu', unlockedByDefault: false },
+        { id: 'elephant', name: 'Fil ve Yavrusu', unlockedByDefault: false },
+        { id: 'lion', name: 'Aslan ve Yavrusu', unlockedByDefault: false },
+        { id: 'ostrich', name: 'Devekuşu ve Yavrusu', unlockedByDefault: false },
+        { id: 'rooster', name: 'Horoz ve Civcivi', unlockedByDefault: false },
+        { id: 'tiger', name: 'Kaplan ve Yavrusu', unlockedByDefault: false },
+        { id: 'squirrel', name: 'Sincap ve Yavrusu', unlockedByDefault: false },
+        { id: 'monkey', name: 'Maymun ve Yavrusu', unlockedByDefault: false },
+        { id: 'hippo', name: 'Su Aygırı ve Yavrusu', unlockedByDefault: false }
     ];
 
     const DEFAULT_UNLOCKED = ['unicorn', 'bunny', 'kitty'];
-    const rewardCharactersPool = ['hedgehog', 'giraffe', 'elephant', 'lion', 'ostrich'];
+    const rewardCharactersPool = [
+        'hedgehog', 'giraffe', 'elephant', 'lion', 'ostrich',
+        'rooster', 'tiger', 'squirrel', 'monkey', 'hippo'
+    ];
 
     let unlockedChars = [...DEFAULT_UNLOCKED];
     let selectedChar = 'unicorn';
@@ -893,16 +903,16 @@
             if (!isUnlocked) {
                 const lockTag = document.createElement('span');
                 lockTag.className = 'lock-tag';
-                lockTag.textContent = '🔒 Ödül';
+                lockTag.textContent = '🔒 100p';
                 card.appendChild(lockTag);
             }
 
             const miniCanvas = document.createElement('canvas');
-            miniCanvas.width = 38;
-            miniCanvas.height = 38;
+            miniCanvas.width = 62;
+            miniCanvas.height = 42;
             miniCanvas.className = 'char-icon-box';
             const mCtx = miniCanvas.getContext('2d');
-            drawCharacter(mCtx, 19, 24, charObj.id, 0, true, 0.58);
+            drawCharacterPair(mCtx, 38, 28, charObj.id, 0, true, 0.56);
 
             const nameSpan = document.createElement('span');
             nameSpan.className = 'char-name';
@@ -924,38 +934,33 @@
         updateUnlockedCounter();
     }
 
-    function grantRewardCharacter() {
+    // Yalnızca 100 puan ve katlarından sonraki soruda, ve henüz açılmamış ödül karakter kaldıysa ödül verir
+    function tryGrantHundredMilestoneReward(milestoneKey) {
+        if (!milestoneKey || milestoneKey % 100 !== 0) return false;
         const lockedPool = rewardCharactersPool.filter(id => !unlockedChars.includes(id));
-        let chosenId;
-        if (lockedPool.length > 0) {
-            chosenId = lockedPool[Math.floor(Math.random() * lockedPool.length)];
-            unlockedChars.push(chosenId);
-            renderCharacterGrid();
-        } else {
-            chosenId = rewardCharactersPool[Math.floor(Math.random() * rewardCharactersPool.length)];
+        if (lockedPool.length === 0) {
+            return false;
         }
+
+        const chosenId = lockedPool[Math.floor(Math.random() * lockedPool.length)];
+        unlockedChars.push(chosenId);
+        renderCharacterGrid();
 
         lastRewardCharId = chosenId;
         const charInfo = ALL_CHARACTERS.find(c => c.id === chosenId);
 
         rewardCtx.clearRect(0, 0, rewardCanvas.width, rewardCanvas.height);
-        drawCharacter(rewardCtx, 48, 52, chosenId, 0, true, 1.1);
+        drawCharacterPair(rewardCtx, 88, 56, chosenId, 0, true, 1.0);
 
-        const allUnlockedNow = lockedPool.length === 0;
-        document.getElementById('reward-title').textContent = allUnlockedNow
-            ? `🌟 Sürpriz Dost: ${charInfo.name}!`
-            : `🎉 Yeni Karakter: ${charInfo.name}!`;
-        document.getElementById('reward-desc').textContent = allUnlockedNow
-            ? `Bu oyundaki tüm ödül karakterlerini açtın! ${charInfo.name} seninle!`
-            : `${charInfo.name} bu oyunda açıldı! İstersen hemen seçip oynayabilirsin.`;
+        document.getElementById('reward-title').textContent = `🎉 Yeni Dost: ${charInfo.name}!`;
+        document.getElementById('reward-desc').textContent = `${milestoneKey} puan barajından sonraki soruyu bildin! ${charInfo.name} açıldı.`;
 
         setGameState('REWARD');
 
-        const rewardSpeech = allUnlockedNow
-            ? `Harika! Bu oyundaki tüm ödül karakterlerini açtın! İşte ${charInfo.name}!`
-            : `Tebrikler! Doğru bildin ve ödül olarak ${charInfo.name} karakterini kazandın!`;
+        const rewardSpeech = `Tebrikler! Doğru bildin ve ödül olarak ${charInfo.name} karakterini kazandın!`;
         currentSpeechText = rewardSpeech;
         speakTurkishFemale(rewardSpeech);
+        return true;
     }
 
     // Daha Zor 4 Şıklı ve Sembollü Bilmeceler
@@ -1122,7 +1127,7 @@
 
         return {
             modeClass: 'math-mode',
-            title: '🔢 Matematik Zamanı! (+Ödül)',
+            title: '🔢 Matematik Zamanı!',
             question: displayQ,
             letterWord: '',
             spokenPrompt: `${spokenQ} Seçenekler: ${options.map(o => o.speechText).join(', ')}`,
@@ -1131,9 +1136,12 @@
         };
     }
 
-    function buildQuestionPayload() {
+    function buildQuestionPayload(milestoneKey) {
         const mode = questionCycleIndex % 3;
         questionCycleIndex++;
+        const isHundredMilestone = milestoneKey % 100 === 0;
+        const hasRemainingRewards = rewardCharactersPool.some(id => !unlockedChars.includes(id));
+        const suffix = (isHundredMilestone && hasRemainingRewards) ? ' (+100p Ödül)' : '';
 
         if (mode === 0) {
             if (usedRiddleIndices.length >= riddlesPool.length) {
@@ -1158,7 +1166,7 @@
 
             return {
                 modeClass: '',
-                title: '🧩 Zor Bilmece Zamanı! (+Ödül)',
+                title: `🧩 Zor Bilmece Zamanı!${suffix}`,
                 question: r.q,
                 letterWord: '',
                 spokenPrompt: `Zor bilmece zamanı! ${r.q} Seçenekler: ${options.map(o => o.speechText).join(', ')}`,
@@ -1168,7 +1176,9 @@
         }
 
         if (mode === 1) {
-            return generateMathQuestion1To10();
+            const mathQ = generateMathQuestion1To10();
+            mathQ.title = `🔢 Matematik Zamanı!${suffix}`;
+            return mathQ;
         }
 
         if (usedLetterIndices.length >= letterQuestionsPool.length) {
@@ -1193,7 +1203,7 @@
 
         return {
             modeClass: 'letter-mode',
-            title: '🔤 Harf Tamamlama! (+Ödül)',
+            title: `🔤 Harf Tamamlama!${suffix}`,
             question: 'Boş bırakılan yere hangi harf gelmelidir?',
             letterWord: item.template,
             spokenPrompt: `Harf tamamlama zamanı! Boşluklu kelime: ${item.spokenWord}. Hangi harf gelmeli? Seçenekler: ${options.map(o => o.speechText).join(', ')}`,
@@ -1204,9 +1214,9 @@
 
     let gameState = 'START';
     let score = 0;
-    let nextRiddleScore = 50;
+    let nextQuestionScore = 50;
 
-    // Roket Uçuş Durumu (10 engel ileri uçuş)
+    // Roket Uçuş Durumu (10 engel ileri uçuş, engel başına puan verilmez)
     let rocketFlightObstaclesLeft = 0;
     let rocketSpawnedInRun = false;
 
@@ -1218,7 +1228,7 @@
     const groundY = 415;
 
     const player = {
-        x: 130,
+        x: 155,
         y: groundY - 64,
         width: 56,
         height: 64,
@@ -1292,7 +1302,7 @@
         }
 
         score = 0;
-        nextRiddleScore = 50;
+        nextQuestionScore = 50;
         questionCycleIndex = 0;
         rocketFlightObstaclesLeft = 0;
         rocketSpawnedInRun = false;
@@ -1338,10 +1348,10 @@
         }
     }
 
-    function triggerQuestionScreen() {
+    function triggerQuestionScreen(milestoneKey) {
         setGameState('RIDDLE');
 
-        const qData = buildQuestionPayload();
+        const qData = buildQuestionPayload(milestoneKey);
         const riddleBox = document.getElementById('riddle-box');
         const riddleTitle = document.getElementById('riddle-title');
         const questionEl = document.getElementById('riddle-question');
@@ -1394,21 +1404,42 @@
 
                 if (choice.isCorrect) {
                     btn.classList.add('correct');
-                    feedbackEl.style.color = '#2b9348';
-                    feedbackEl.textContent = '🎉 Harikasın! Doğru cevap — Ödül ekranı açılıyor!';
                     playSound('win');
 
-                    let rewardShown = false;
-                    const openReward = () => {
-                        if (rewardShown) return;
-                        rewardShown = true;
-                        riddleTimeout = setTimeout(() => {
-                            grantRewardCharacter();
-                        }, 250);
-                    };
+                    const lockedPoolNow = rewardCharactersPool.filter(id => !unlockedChars.includes(id));
+                    const qualifiesForNewChar = (milestoneKey % 100 === 0) && (lockedPoolNow.length > 0);
 
-                    speakTurkishFemale(`Harikasın! Doğru cevap ${qData.answerSpeech}! Şimdi ödül zamanı!`, openReward);
-                    setTimeout(openReward, 2600);
+                    if (qualifiesForNewChar) {
+                        feedbackEl.style.color = '#2b9348';
+                        feedbackEl.textContent = '🎉 Harikasın! 100 puan ödülü açılıyor!';
+
+                        let rewardShown = false;
+                        const openReward = () => {
+                            if (rewardShown) return;
+                            rewardShown = true;
+                            riddleTimeout = setTimeout(() => {
+                                tryGrantHundredMilestoneReward(milestoneKey);
+                            }, 250);
+                        };
+
+                        speakTurkishFemale(`Harikasın! Doğru cevap ${qData.answerSpeech}! Şimdi ödül zamanı!`, openReward);
+                        setTimeout(openReward, 2600);
+                    } else {
+                        feedbackEl.style.color = '#2b9348';
+                        feedbackEl.textContent = `🎉 Harikasın! Doğru cevap: "${qData.answerSpeech}"! Devam edelim!`;
+
+                        let countdownStarted = false;
+                        const proceedToCountdown = () => {
+                            if (countdownStarted) return;
+                            countdownStarted = true;
+                            riddleTimeout = setTimeout(() => {
+                                startCountdown();
+                            }, 300);
+                        };
+
+                        speakTurkishFemale(`Harikasın! Doğru cevap ${qData.answerSpeech}! Haydi devam edelim!`, proceedToCountdown);
+                        setTimeout(proceedToCountdown, 2400);
+                    }
                 } else {
                     btn.classList.add('wrong');
                     allBtns.forEach(b => {
@@ -1584,8 +1615,8 @@
             player.bouncePhase += 0.45 * dt;
 
             if (Math.random() < 0.75 * dt) {
-                createParticles(player.x + 10, player.y + player.height / 2 + 8, '#ffbe0b', 2);
-                createParticles(player.x + 8, player.y + player.height / 2 + 8, '#ff4d8d', 1);
+                createParticles(player.x - 10, player.y + player.height / 2 + 8, '#ffbe0b', 2);
+                createParticles(player.x - 12, player.y + player.height / 2 + 8, '#ff4d8d', 1);
             }
         } else {
             player.vy += player.gravity * dt;
@@ -1645,13 +1676,10 @@
             const obs = obstacles[i];
             obs.x -= effectiveSpeed * dt;
 
-            if (!obs.passed && obs.x + obs.width < player.x) {
+            if (!obs.passed && obs.x + obs.width < player.x - 42) {
                 obs.passed = true;
                 if (rocketFlightObstaclesLeft > 0) {
                     rocketFlightObstaclesLeft = Math.max(0, rocketFlightObstaclesLeft - 1);
-                    score += 10;
-                    scoreEl.textContent = score;
-                    updateBestScoreDisplay();
                     updateRocketHud();
                     createParticles(obs.x + obs.width / 2, obs.y + obs.height / 2, '#ffd166', 10);
                 }
@@ -1682,12 +1710,16 @@
             item.x -= effectiveSpeed * dt;
             item.bob += 0.1 * dt;
 
-            const dist = Math.hypot(
+            const distToParent = Math.hypot(
                 (player.x + player.width / 2) - item.x,
                 (player.y + player.height / 2) - item.y
             );
+            const distToBaby = Math.hypot(
+                (player.x - 28) - item.x,
+                (player.y + player.height / 2 + 12) - item.y
+            );
 
-            if (dist < 48) {
+            if (Math.min(distToParent, distToBaby) < 46) {
                 if (item.type === 'rocket') {
                     score += 10;
                     scoreEl.textContent = score;
@@ -1717,9 +1749,10 @@
             if (p.life <= 0) particles.splice(i, 1);
         }
 
-        if (score >= nextRiddleScore) {
-            nextRiddleScore = Math.floor(score / 50) * 50 + 50;
-            triggerQuestionScreen();
+        if (score >= nextQuestionScore) {
+            const triggeredMilestone = nextQuestionScore;
+            nextQuestionScore = Math.floor(score / 50) * 50 + 50;
+            triggerQuestionScreen(triggeredMilestone);
         }
     }
 
@@ -1736,7 +1769,7 @@
         ctx.restore();
     }
 
-    function drawCharacter(tCtx, cx, cy, type, phase, grounded, scale = 1) {
+    function drawSingleCharacter(tCtx, cx, cy, type, phase, grounded, scale = 1, isBaby = false) {
         tCtx.save();
         tCtx.globalAlpha = 1.0;
         tCtx.translate(cx, cy);
@@ -2174,9 +2207,303 @@
             tCtx.beginPath();
             tCtx.arc(16, -30, 2.5, 0, Math.PI * 2);
             tCtx.fill();
+
+        } else if (type === 'rooster') {
+            // Kuyruk tüyleri
+            tCtx.fillStyle = '#3a86ff';
+            tCtx.strokeStyle = '#1d3557';
+            tCtx.lineWidth = 2;
+            tCtx.beginPath();
+            tCtx.ellipse(-24, 2, 9, 5, -0.7, 0, Math.PI * 2);
+            tCtx.ellipse(-26, -6, 8, 4.5, -1.0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Bacaklar
+            tCtx.strokeStyle = '#ffbe0b';
+            tCtx.lineWidth = 3.5;
+            tCtx.beginPath();
+            tCtx.moveTo(-5, 18);
+            tCtx.lineTo(-8 + legSwing, 32);
+            tCtx.moveTo(5, 18);
+            tCtx.lineTo(8 - legSwing, 32);
+            tCtx.stroke();
+
+            // Gövde
+            tCtx.fillStyle = '#ffffff';
+            tCtx.strokeStyle = '#d62828';
+            tCtx.lineWidth = 2.5;
+            tCtx.beginPath();
+            tCtx.ellipse(-2, 10, 19, 15, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Baş ve ibik
+            tCtx.beginPath();
+            tCtx.arc(10, -10, 13, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#e63946';
+            tCtx.beginPath();
+            tCtx.arc(7, -24, 5, 0, Math.PI * 2);
+            tCtx.arc(13, -25, 5, 0, Math.PI * 2);
+            tCtx.fill();
+
+            // Gaga ve sakal
+            tCtx.fillStyle = '#ffbe0b';
+            tCtx.beginPath();
+            tCtx.moveTo(21, -12);
+            tCtx.lineTo(31, -9);
+            tCtx.lineTo(21, -6);
+            tCtx.closePath();
+            tCtx.fill();
+
+            tCtx.fillStyle = '#e63946';
+            tCtx.beginPath();
+            tCtx.arc(20, -2, 4, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(14, -12, 2.8, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'tiger') {
+            // Kuyruk
+            tCtx.strokeStyle = '#f77f00';
+            tCtx.lineWidth = 5;
+            tCtx.lineCap = 'round';
+            tCtx.beginPath();
+            tCtx.moveTo(-22, 10);
+            tCtx.quadraticCurveTo(-34, -2, -28, -14);
+            tCtx.stroke();
+
+            // Bacaklar
+            tCtx.fillStyle = '#f77f00';
+            tCtx.strokeStyle = '#2b2d42';
+            tCtx.lineWidth = 2.2;
+            tCtx.beginPath();
+            tCtx.roundRect(-14 + legSwing, 14, 9, 18, 4);
+            tCtx.roundRect(6 - legSwing, 14, 9, 18, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Gövde
+            tCtx.beginPath();
+            tCtx.ellipse(-2, 8, 22, 15, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Çizgiler
+            tCtx.strokeStyle = '#2b2d42';
+            tCtx.lineWidth = 2.4;
+            tCtx.beginPath();
+            tCtx.moveTo(-10, -4); tCtx.lineTo(-8, 12);
+            tCtx.moveTo(0, -5); tCtx.lineTo(2, 12);
+            tCtx.moveTo(10, -4); tCtx.lineTo(11, 10);
+            tCtx.stroke();
+
+            // Baş ve kulaklar
+            tCtx.fillStyle = '#f77f00';
+            tCtx.beginPath();
+            tCtx.arc(10, -10, 17, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(1, -24, 5, 0, Math.PI * 2);
+            tCtx.arc(16, -24, 5, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#fff3b0';
+            tCtx.beginPath();
+            tCtx.ellipse(18, -6, 8, 6, 0, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(14, -12, 3, 0, Math.PI * 2);
+            tCtx.arc(23, -8, 3.2, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'squirrel') {
+            // Büyük kabarık kuyruk
+            tCtx.fillStyle = '#bc6c25';
+            tCtx.strokeStyle = '#6f4518';
+            tCtx.lineWidth = 2.4;
+            tCtx.beginPath();
+            tCtx.ellipse(-22, -4, 13, 20, -0.45, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Bacaklar
+            tCtx.fillStyle = '#d4a373';
+            tCtx.beginPath();
+            tCtx.roundRect(-10 + legSwing, 16, 8, 15, 4);
+            tCtx.roundRect(5 - legSwing, 16, 8, 15, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Gövde
+            tCtx.beginPath();
+            tCtx.ellipse(-1, 9, 16, 15, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Baş ve kulaklar
+            tCtx.beginPath();
+            tCtx.arc(6, -10, 14, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.moveTo(0, -22); tCtx.lineTo(-2, -32); tCtx.lineTo(6, -23);
+            tCtx.moveTo(8, -22); tCtx.lineTo(12, -32); tCtx.lineTo(14, -21);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(11, -12, 2.8, 0, Math.PI * 2);
+            tCtx.arc(19, -8, 2.8, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'monkey') {
+            // Kıvrık kuyruk
+            tCtx.strokeStyle = '#7f4f24';
+            tCtx.lineWidth = 4;
+            tCtx.lineCap = 'round';
+            tCtx.beginPath();
+            tCtx.moveTo(-18, 10);
+            tCtx.quadraticCurveTo(-34, 4, -28, -16);
+            tCtx.stroke();
+
+            // Bacaklar
+            tCtx.fillStyle = '#7f4f24';
+            tCtx.strokeStyle = '#432818';
+            tCtx.lineWidth = 2.2;
+            tCtx.beginPath();
+            tCtx.roundRect(-12 + legSwing, 16, 8, 15, 4);
+            tCtx.roundRect(6 - legSwing, 16, 8, 15, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Gövde
+            tCtx.beginPath();
+            tCtx.ellipse(0, 10, 17, 15, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Kulaklar
+            tCtx.fillStyle = '#ddb892';
+            tCtx.beginPath();
+            tCtx.arc(-10, -10, 7, 0, Math.PI * 2);
+            tCtx.arc(22, -10, 7, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Baş ve yüz
+            tCtx.fillStyle = '#7f4f24';
+            tCtx.beginPath();
+            tCtx.arc(6, -10, 16, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.fillStyle = '#f3d5b5';
+            tCtx.beginPath();
+            tCtx.ellipse(11, -7, 10, 9, 0, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(10, -12, 2.7, 0, Math.PI * 2);
+            tCtx.arc(18, -12, 2.7, 0, Math.PI * 2);
+            tCtx.fill();
+
+        } else if (type === 'hippo') {
+            // Bacaklar
+            tCtx.fillStyle = '#a29bfe';
+            tCtx.strokeStyle = '#4834d4';
+            tCtx.lineWidth = 2.5;
+            tCtx.beginPath();
+            tCtx.roundRect(-15 + legSwing, 14, 10, 18, 4);
+            tCtx.roundRect(6 - legSwing, 14, 10, 18, 4);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Tombul gövde
+            tCtx.beginPath();
+            tCtx.ellipse(-2, 8, 24, 17, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Baş ve büyük burun
+            tCtx.beginPath();
+            tCtx.arc(10, -11, 16, 0, Math.PI * 2);
+            tCtx.ellipse(22, -6, 11, 9, 0, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Kulaklar
+            tCtx.beginPath();
+            tCtx.arc(4, -25, 5, 0, Math.PI * 2);
+            tCtx.arc(13, -25, 5, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Burun delikleri ve göz
+            tCtx.fillStyle = '#4834d4';
+            tCtx.beginPath();
+            tCtx.arc(24, -8, 2.2, 0, Math.PI * 2);
+            tCtx.arc(28, -5, 2.2, 0, Math.PI * 2);
+            tCtx.fill();
+
+            tCtx.fillStyle = '#2b2d42';
+            tCtx.beginPath();
+            tCtx.arc(14, -14, 3, 0, Math.PI * 2);
+            tCtx.fill();
+        }
+
+        if (isBaby) {
+            // Yavru olduğunu belli eden tatlı minik kalp/kurdele vurgusu
+            tCtx.fillStyle = '#ff4d8d';
+            tCtx.beginPath();
+            tCtx.arc(2, -28, 3.2, 0, Math.PI * 2);
+            tCtx.fill();
         }
 
         tCtx.restore();
+    }
+
+    // Ana karakter ve yavrusunu birlikte çizer
+    function drawCharacterPair(tCtx, parentX, parentY, type, phase, grounded, scale = 1) {
+        const babyOffsetX = -46 * scale;
+        const babyOffsetY = 12 * scale;
+        const babyBob = grounded ? Math.abs(Math.cos(phase * 1.4)) * 3.5 * scale : 0;
+
+        drawSingleCharacter(
+            tCtx,
+            parentX + babyOffsetX,
+            parentY + babyOffsetY - babyBob,
+            type,
+            phase + 0.8,
+            grounded,
+            scale * 0.58,
+            true
+        );
+
+        drawSingleCharacter(
+            tCtx,
+            parentX,
+            parentY,
+            type,
+            phase,
+            grounded,
+            scale,
+            false
+        );
     }
 
     function drawObstacle(obs) {
@@ -2229,7 +2556,6 @@
         if (item.type === 'rocket') {
             ctx.rotate(-0.25);
 
-            // Alev kuyruğu
             ctx.fillStyle = '#ff595e';
             ctx.beginPath();
             ctx.moveTo(-14, -5);
@@ -2246,7 +2572,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Kanatçıklar
             ctx.fillStyle = '#ff4d8d';
             ctx.beginPath();
             ctx.moveTo(-10, -7);
@@ -2262,7 +2587,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Gövde
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#553c9a';
             ctx.lineWidth = 2.2;
@@ -2271,13 +2595,11 @@
             ctx.fill();
             ctx.stroke();
 
-            // Burun
             ctx.fillStyle = '#ff4d8d';
             ctx.beginPath();
             ctx.arc(10, 0, 7, -Math.PI / 2, Math.PI / 2);
             ctx.fill();
 
-            // Pencere
             ctx.fillStyle = '#4cc9f0';
             ctx.beginPath();
             ctx.arc(1, 0, 4, 0, Math.PI * 2);
@@ -2370,6 +2692,7 @@
         ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
         ctx.beginPath();
         ctx.ellipse(charCenterX, groundY + 4, 24, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(charCenterX - 26, groundY + 5, 14, 5, 0, 0, Math.PI * 2);
         ctx.fill();
 
         if (rocketFlightObstaclesLeft > 0) {
@@ -2377,12 +2700,12 @@
             ctx.strokeStyle = '#ffbe0b';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.arc(charCenterX, charCenterY, 38, 0, Math.PI * 2);
+            ctx.arc(charCenterX - 13, charCenterY + 4, 48, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
         }
 
-        drawCharacter(ctx, charCenterX, charCenterY, selectedChar, player.bouncePhase, player.grounded, 1);
+        drawCharacterPair(ctx, charCenterX, charCenterY, selectedChar, player.bouncePhase, player.grounded, 1);
 
         particles.forEach(p => {
             ctx.globalAlpha = Math.max(0, p.life);
