@@ -98,6 +98,12 @@
             gap: 4px;
         }
 
+        .badge.rocket-badge {
+            background: #fff3bf;
+            border-color: #ffd43b;
+            color: #b5179e;
+        }
+
         .hud-btn {
             pointer-events: auto;
             background: #ffbe0b;
@@ -271,7 +277,7 @@
             border: 3.5px solid #ffd166;
             border-radius: 20px;
             padding: clamp(10px, 1.8vw, 18px);
-            max-width: 720px;
+            max-width: 740px;
             width: 96%;
             box-shadow: 0 10px 26px rgba(255, 209, 102, 0.3);
         }
@@ -319,11 +325,11 @@
         }
 
         .riddle-question {
-            font-size: clamp(0.92rem, 2.2vw, 1.4rem);
+            font-size: clamp(0.92rem, 2.1vw, 1.32rem);
             color: #3d348b;
             font-weight: 600;
-            margin-bottom: 6px;
-            line-height: 1.3;
+            margin-bottom: 8px;
+            line-height: 1.35;
         }
 
         .letter-word-display {
@@ -343,7 +349,7 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(120px, 1fr));
             gap: clamp(6px, 1.1vw, 10px);
-            max-width: 620px;
+            max-width: 640px;
             margin: 0 auto;
         }
 
@@ -509,6 +515,7 @@
             <div class="badge">⭐ Puan: <span id="score-val">0</span></div>
             <div class="badge">🏆 En İyi: <span id="best-val">0</span></div>
             <div class="badge">🐾 <span id="unlocked-count-val">3/8</span></div>
+            <div id="rocket-status-badge" class="badge rocket-badge" style="display: none;">🚀 Uçuş: <span id="rocket-left-val">10</span></div>
         </div>
         <div class="hud-group">
             <button id="records-btn" class="hud-btn records-btn" type="button">🏆 Rekorlar</button>
@@ -520,7 +527,7 @@
     <div id="screen-start" class="overlay active">
         <img src="logo.jpg" alt="ERVA Logosu" class="brand-logo-img" onerror="this.style.display='none'">
         <h1>✨ Masal Diyarı Koşusu ✨</h1>
-        <p class="subtitle">Her yeni oyunda ödüller sıfırlanır • İlk soru <b>50 puan</b>da gelir!</p>
+        <p class="subtitle">Yıldız, kalp ve 🚀 roket topla! Roket seni <b>10 engel</b> ileri uçurur • İlk soru <b>50 puan</b>da gelir!</p>
 
         <div id="char-grid" class="char-grid"></div>
 
@@ -621,6 +628,8 @@
     const scoreEl = document.getElementById('score-val');
     const bestEl = document.getElementById('best-val');
     const unlockedCountEl = document.getElementById('unlocked-count-val');
+    const rocketBadgeEl = document.getElementById('rocket-status-badge');
+    const rocketLeftEl = document.getElementById('rocket-left-val');
     const pauseBtn = document.getElementById('pause-btn');
     const recordsBtn = document.getElementById('records-btn');
     const countdownDisplay = document.getElementById('countdown-display');
@@ -810,6 +819,14 @@
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
             osc.start(now);
             osc.stop(now + 0.22);
+        } else if (type === 'rocket') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(1150, now + 0.35);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
         } else if (type === 'win') {
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(523.25, now);
@@ -941,130 +958,130 @@
         speakTurkishFemale(rewardSpeech);
     }
 
-    // 4 Şıklı ve Sembollü Bilmeceler
+    // Daha Zor 4 Şıklı ve Sembollü Bilmeceler
     const riddlesPool = [
         {
-            q: "Dört ayağı vardır ama yürüyemez, üzerinde yemek yeriz. Nedir bu?",
-            correct: { text: "Masa", symbol: "🪑" },
+            q: "Benim ağzım var ama hiç konuşmam, yatağım var ama hiç uyumam, kıyım var ama hiç denize girmem. Ben neyim?",
+            correct: { text: "Nehir", symbol: "🌊" },
             wrong: [
-                { text: "Köpek", symbol: "🐶" },
-                { text: "Araba", symbol: "🚗" },
-                { text: "Balon", symbol: "🎈" }
+                { text: "Ayna", symbol: "🪞" },
+                { text: "Volkan", symbol: "🌋" },
+                { text: "Gölge", symbol: "👤" }
             ]
         },
         {
-            q: "Dalda durur, el gibi sallanır, rüzgar esince hışır hışır ses çıkarır. Nedir bu?",
-            correct: { text: "Yaprak", symbol: "🍃" },
+            q: "Adımlarım var ama yürüyemem, akreplerim ve yelkovanım var ama ısırıp sokmam. Nedir bu?",
+            correct: { text: "Saat", symbol: "🕰️" },
             wrong: [
-                { text: "Taş", symbol: "🪨" },
-                { text: "Saat", symbol: "⏰" },
-                { text: "Kitap", symbol: "📘" }
+                { text: "Pusula", symbol: "🧭" },
+                { text: "Termometre", symbol: "🌡️" },
+                { text: "Mıknatıs", symbol: "🧲" }
             ]
         },
         {
-            q: "Gündüzleri gökyüzünde parlar, dünyamızı ısıtır ve aydınlatır. Nedir bu?",
-            correct: { text: "Güneş", symbol: "☀️" },
+            q: "Beni ne kadar çok paylaşırsan o kadar çoğalırım, ama saklarsan tükenirim. Nedir bu?",
+            correct: { text: "Bilgi", symbol: "💡" },
             wrong: [
-                { text: "Yastık", symbol: "🛏️" },
-                { text: "Şemsiye", symbol: "☂️" },
-                { text: "Ayakkabı", symbol: "👟" }
+                { text: "Kömür", symbol: "⬛" },
+                { text: "Mum", symbol: "🕯️" },
+                { text: "Buğday", symbol: "🌾" }
             ]
         },
         {
-            q: "Dışı yeşil, içi kırmızıdır; çekirdekleri siyah ve çok suludur. Nedir bu?",
-            correct: { text: "Karpuz", symbol: "🍉" },
+            q: "İçinde hiç su olmadığı halde hep ıslak kalan ve her kurulandığında biraz daha ıslanan şey nedir?",
+            correct: { text: "Havlu", symbol: "🧺" },
             wrong: [
-                { text: "Patates", symbol: "🥔" },
-                { text: "Çorap", symbol: "🧦" },
-                { text: "Kalem", symbol: "✏️" }
+                { text: "Sünger", symbol: "🧽" },
+                { text: "Sabun", symbol: "🧼" },
+                { text: "Buz", symbol: "🧊" }
             ]
         },
         {
-            q: "Uzun kulakları vardır, havucu çok sever ve zıplayarak yürür. Kimdir bu?",
-            correct: { text: "Tavşan", symbol: "🐰" },
+            q: "Gündüzleri gölgesi uzayıp kısalan, ama kendi hiç yerinden kımıldamayan ve zamanı gösteren şey nedir?",
+            correct: { text: "Güneş Saati", symbol: "☀️" },
             wrong: [
-                { text: "Kaplumbağa", symbol: "🐢" },
-                { text: "Balık", symbol: "🐟" },
-                { text: "Uçak", symbol: "✈️" }
+                { text: "Rüzgar Gülü", symbol: "🌬️" },
+                { text: "Kum Saati", symbol: "⏳" },
+                { text: "Deniz Feneri", symbol: "🗼" }
             ]
         },
         {
-            q: "Kanatları var ama uçamaz, buzların üzerinde yaşar ve çok güzel yüzer. Kimdir bu?",
-            correct: { text: "Penguen", symbol: "🐧" },
+            q: "Kanatları var ama gökyüzüne çıkamaz, sayfaları var ama ağaçta yetişmez, içi bilgi doludur. Nedir bu?",
+            correct: { text: "Kitap", symbol: "📚" },
             wrong: [
-                { text: "Kelebek", symbol: "🦋" },
-                { text: "Elma", symbol: "🍎" },
-                { text: "Top", symbol: "⚽" }
+                { text: "Defter", symbol: "📓" },
+                { text: "Harita", symbol: "🗺️" },
+                { text: "Zarf", symbol: "✉️" }
             ]
         },
         {
-            q: "Gökyüzünde pamuk gibi süzülür, yağmur yağdırır. Nedir bu?",
-            correct: { text: "Bulut", symbol: "☁️" },
+            q: "Her adımda biraz daha küçülen, gökyüzünde yükselip bulutların arasında kaybolan ama yere düşmeyen şey nedir?",
+            correct: { text: "Balon", symbol: "🎈" },
             wrong: [
-                { text: "Halı", symbol: "🟫" },
-                { text: "Kedi", symbol: "🐱" },
-                { text: "Muz", symbol: "🍌" }
+                { text: "Uçurtma", symbol: "🪁" },
+                { text: "Kıvılcım", symbol: "✨" },
+                { text: "Duman", symbol: "💨" }
             ]
         },
         {
-            q: "Sarı renktedir, maymunlar onu yemeyi çok sever. Nedir bu?",
-            correct: { text: "Muz", symbol: "🍌" },
+            q: "Kendi kendini yiyip bitirdikçe etrafı aydınlatan, ama ağzı da dişi de olmayan şey nedir?",
+            correct: { text: "Mum", symbol: "🕯️" },
             wrong: [
-                { text: "Havuç", symbol: "🥕" },
-                { text: "Ay", symbol: "🌙" },
-                { text: "Çilek", symbol: "🍓" }
+                { text: "Fener", symbol: "🏮" },
+                { text: "Ampul", symbol: "💡" },
+                { text: "Meşale", symbol: "🔥" }
             ]
         },
         {
-            q: "Geceleri gökyüzünde parlar, bazen hilal bazen tam yuvarlak olur. Nedir bu?",
-            correct: { text: "Ay", symbol: "🌙" },
+            q: "Dişleri vardır ama hiç ısırmaz, bahçede yaprakları ve otları tek başına toplar. Nedir bu?",
+            correct: { text: "Tırmık", symbol: "🌾" },
             wrong: [
-                { text: "Top", symbol: "⚽" },
-                { text: "Karpuz", symbol: "🍉" },
-                { text: "Arı", symbol: "🐝" }
+                { text: "Kürek", symbol: "⛏️" },
+                { text: "Süpürge", symbol: "🧹" },
+                { text: "Makas", symbol: "✂️" }
             ]
         },
         {
-            q: "Çiçeklerden bal toplar, vız vız diye uçar. Kimdir bu?",
-            correct: { text: "Arı", symbol: "🐝" },
+            q: "İki camın ardında her şeyi ters çevirmeden gösteren, ama ışığın yansımasıyla çalışan şey nedir?",
+            correct: { text: "Dürbün", symbol: "🔭" },
             wrong: [
-                { text: "Kurbağa", symbol: "🐸" },
-                { text: "Fil", symbol: "🐘" },
-                { text: "Tren", symbol: "🚂" }
+                { text: "Büyüteç", symbol: "🔎" },
+                { text: "Gözlük", symbol: "👓" },
+                { text: "Prizma", symbol: "💎" }
             ]
         },
         {
-            q: "Yağmur yağınca açılır, bizi ıslanmaktan korur. Nedir bu?",
-            correct: { text: "Şemsiye", symbol: "☂️" },
+            q: "Kışın uykuya yatan, baharda filizlenip kabuğunu çatlatan ama ayakları olmayan şey nedir?",
+            correct: { text: "Tohum", symbol: "🌱" },
             wrong: [
-                { text: "Çorap", symbol: "🧦" },
-                { text: "Güneş", symbol: "☀️" },
-                { text: "Kuş", symbol: "🐦" }
+                { text: "Kök", symbol: "🪵" },
+                { text: "Kozalak", symbol: "🌲" },
+                { text: "Yosun", symbol: "🍀" }
             ]
         },
         {
-            q: "Çok uzun bir boynu vardır, ağaçların en tepesindeki yaprakları yer. Kimdir bu?",
-            correct: { text: "Zürafa", symbol: "🦒" },
+            q: "Sorusu olmadan cevap veren, ama sadece seslenildiğinde duyulan ve görünmeyen şey nedir?",
+            correct: { text: "Yankı", symbol: "🏔️" },
             wrong: [
-                { text: "Kirpi", symbol: "🦔" },
-                { text: "Balık", symbol: "🐟" },
-                { text: "Aslan", symbol: "🦁" }
+                { text: "Rüzgar", symbol: "💨" },
+                { text: "Gök Gürültüsü", symbol: "⛈️" },
+                { text: "Fısıltı", symbol: "🤫" }
             ]
         }
     ];
 
     // Harf Tamamlama Soruları
     const letterQuestionsPool = [
-        { template: "ARA_A", spokenWord: "araba", answer: "B", distractors: ["M", "T", "K"] },
-        { template: "GÜNE_", spokenWord: "güneş", answer: "Ş", distractors: ["S", "L", "R"] },
-        { template: "KİTA_", spokenWord: "kitap", answer: "P", distractors: ["B", "D", "M"] },
-        { template: "BAL_K", spokenWord: "balık", answer: "I", distractors: ["İ", "A", "U"] },
-        { template: "KELEBE_", spokenWord: "kelebek", answer: "K", distractors: ["G", "H", "N"] },
-        { template: "TAVŞA_", spokenWord: "tavşan", answer: "N", distractors: ["M", "R", "L"] },
-        { template: "ÇİLE_", spokenWord: "çilek", answer: "K", distractors: ["T", "P", "S"] },
-        { template: "BULU_", spokenWord: "bulut", answer: "T", distractors: ["D", "K", "P"] },
-        { template: "ASLA_", spokenWord: "aslan", answer: "N", distractors: ["M", "L", "R"] },
-        { template: "YILD_Z", spokenWord: "yıldız", answer: "I", distractors: ["İ", "E", "O"] }
+        { template: "KÖPR_", spokenWord: "köprü", answer: "Ü", distractors: ["U", "İ", "Ö"] },
+        { template: "DÜRBÜ_", spokenWord: "dürbün", answer: "N", distractors: ["M", "R", "L"] },
+        { template: "PUSUL_", spokenWord: "pusula", answer: "A", distractors: ["E", "I", "O"] },
+        { template: "YANK_", spokenWord: "yankı", answer: "I", distractors: ["İ", "A", "U"] },
+        { template: "VOLKA_", spokenWord: "volkan", answer: "N", distractors: ["M", "R", "L"] },
+        { template: "KOZALA_", spokenWord: "kozalak", answer: "K", distractors: ["G", "H", "T"] },
+        { template: "BÜYÜTE_", spokenWord: "büyüteç", answer: "Ç", distractors: ["C", "Ş", "T"] },
+        { template: "FIRTI_", spokenWord: "fırtına", answer: "N", distractors: ["M", "L", "R"] },
+        { template: "TERMOS_", spokenWord: "termos", answer: "T", distractors: ["D", "K", "P"] },
+        { template: "MERCE_", spokenWord: "mercek", answer: "K", distractors: ["G", "H", "L"] }
     ];
 
     let usedRiddleIndices = [];
@@ -1141,10 +1158,10 @@
 
             return {
                 modeClass: '',
-                title: '🧩 Bilmece Zamanı! (+Ödül)',
+                title: '🧩 Zor Bilmece Zamanı! (+Ödül)',
                 question: r.q,
                 letterWord: '',
-                spokenPrompt: `Bilmece zamanı! ${r.q} Seçenekler: ${options.map(o => o.speechText).join(', ')}`,
+                spokenPrompt: `Zor bilmece zamanı! ${r.q} Seçenekler: ${options.map(o => o.speechText).join(', ')}`,
                 answerSpeech: r.correct.text,
                 options
             };
@@ -1189,6 +1206,10 @@
     let score = 0;
     let nextRiddleScore = 50;
 
+    // Roket Uçuş Durumu (10 engel ileri uçuş)
+    let rocketFlightObstaclesLeft = 0;
+    let rocketSpawnedInRun = false;
+
     let gameSpeed = 5.2;
     let lastTime = 0;
     let countdownTimer = null;
@@ -1218,6 +1239,25 @@
     ];
     let spawnTimer = 0;
     let starTimer = 0;
+
+    function updateRocketHud() {
+        if (rocketFlightObstaclesLeft > 0) {
+            rocketBadgeEl.style.display = 'flex';
+            rocketLeftEl.textContent = rocketFlightObstaclesLeft;
+        } else {
+            rocketBadgeEl.style.display = 'none';
+        }
+    }
+
+    function activateRocketFlight() {
+        rocketFlightObstaclesLeft = 10;
+        player.grounded = false;
+        player.vy = 0;
+        updateRocketHud();
+        playSound('rocket');
+        createParticles(player.x + 20, player.y + 32, '#ffbe0b', 22);
+        createParticles(player.x + 20, player.y + 32, '#ff4d8d', 14);
+    }
 
     function setGameState(newState) {
         gameState = newState;
@@ -1254,6 +1294,10 @@
         score = 0;
         nextRiddleScore = 50;
         questionCycleIndex = 0;
+        rocketFlightObstaclesLeft = 0;
+        rocketSpawnedInRun = false;
+        updateRocketHud();
+
         gameSpeed = 5.2;
         scoreEl.textContent = '0';
         updateBestScoreDisplay();
@@ -1266,13 +1310,13 @@
         collectibles = [];
         particles = [];
         spawnTimer = 60;
-        starTimer = 40;
+        starTimer = 45;
 
         setGameState('PLAYING');
     }
 
     function jump() {
-        if (gameState === 'PLAYING' && player.grounded) {
+        if (gameState === 'PLAYING' && player.grounded && rocketFlightObstaclesLeft <= 0) {
             player.vy = player.jumpForce;
             player.grounded = false;
             playSound('jump');
@@ -1342,9 +1386,11 @@
                 allBtns.forEach(b => b.disabled = true);
 
                 obstacles = obstacles.filter(obs => obs.x > player.x + 320);
-                player.y = groundY - player.height;
-                player.vy = 0;
-                player.grounded = true;
+                if (rocketFlightObstaclesLeft <= 0) {
+                    player.y = groundY - player.height;
+                    player.vy = 0;
+                    player.grounded = true;
+                }
 
                 if (choice.isCorrect) {
                     btn.classList.add('correct');
@@ -1526,16 +1572,31 @@
 
         if (gameState !== 'PLAYING') return;
 
-        gameSpeed = Math.min(8.5, 5.2 + score * 0.008);
+        const baseSpeed = Math.min(8.5, 5.2 + score * 0.008);
+        const isFlyingWithRocket = rocketFlightObstaclesLeft > 0;
+        const effectiveSpeed = isFlyingWithRocket ? baseSpeed * 1.9 : baseSpeed;
 
-        player.vy += player.gravity * dt;
-        player.y += player.vy * dt;
-
-        if (player.y >= groundY - player.height) {
-            player.y = groundY - player.height;
+        if (isFlyingWithRocket) {
+            const targetFlightY = groundY - player.height - 95;
+            player.y += (targetFlightY - player.y) * Math.min(1, 0.16 * dt);
             player.vy = 0;
-            player.grounded = true;
-            player.bouncePhase += 0.22 * dt;
+            player.grounded = false;
+            player.bouncePhase += 0.45 * dt;
+
+            if (Math.random() < 0.75 * dt) {
+                createParticles(player.x + 10, player.y + player.height / 2 + 8, '#ffbe0b', 2);
+                createParticles(player.x + 8, player.y + player.height / 2 + 8, '#ff4d8d', 1);
+            }
+        } else {
+            player.vy += player.gravity * dt;
+            player.y += player.vy * dt;
+
+            if (player.y >= groundY - player.height) {
+                player.y = groundY - player.height;
+                player.vy = 0;
+                player.grounded = true;
+                player.bouncePhase += 0.22 * dt;
+            }
         }
 
         spawnTimer -= dt;
@@ -1549,17 +1610,32 @@
                 type: isCloudObstacle ? 'cloud' : 'mushroom',
                 passed: false
             });
-            spawnTimer = Math.floor(85 + Math.random() * 55);
+            spawnTimer = isFlyingWithRocket
+                ? Math.floor(48 + Math.random() * 24)
+                : Math.floor(85 + Math.random() * 55);
         }
 
         starTimer -= dt;
         if (starTimer <= 0) {
-            const rewards = ['star', 'candy', 'heart'];
+            let chosenType;
+            if (!rocketSpawnedInRun && rocketFlightObstaclesLeft === 0 && score >= 15) {
+                chosenType = 'rocket';
+                rocketSpawnedInRun = true;
+            } else {
+                const roll = Math.random();
+                if (rocketFlightObstaclesLeft === 0 && roll < 0.14) {
+                    chosenType = 'rocket';
+                } else {
+                    const basicRewards = ['star', 'candy', 'heart'];
+                    chosenType = basicRewards[Math.floor(Math.random() * basicRewards.length)];
+                }
+            }
+
             collectibles.push({
                 x: canvas.width + 40,
                 y: groundY - (75 + Math.random() * 85),
-                size: 34,
-                type: rewards[Math.floor(Math.random() * rewards.length)],
+                size: 36,
+                type: chosenType,
                 bob: Math.random() * Math.PI * 2
             });
             starTimer = Math.floor(55 + Math.random() * 45);
@@ -1567,26 +1643,33 @@
 
         for (let i = obstacles.length - 1; i >= 0; i--) {
             const obs = obstacles[i];
-            obs.x -= gameSpeed * dt;
+            obs.x -= effectiveSpeed * dt;
 
             if (!obs.passed && obs.x + obs.width < player.x) {
                 obs.passed = true;
-                score += 10;
-                scoreEl.textContent = score;
-                updateBestScoreDisplay();
+                if (rocketFlightObstaclesLeft > 0) {
+                    rocketFlightObstaclesLeft = Math.max(0, rocketFlightObstaclesLeft - 1);
+                    score += 10;
+                    scoreEl.textContent = score;
+                    updateBestScoreDisplay();
+                    updateRocketHud();
+                    createParticles(obs.x + obs.width / 2, obs.y + obs.height / 2, '#ffd166', 10);
+                }
             }
 
-            const pad = 12;
-            if (
-                player.x + pad < obs.x + obs.width - pad &&
-                player.x + player.width - pad > obs.x + pad &&
-                player.y + pad < obs.y + obs.height - pad &&
-                player.y + player.height - pad > obs.y + pad
-            ) {
-                playSound('bump');
-                createParticles(player.x + 28, player.y + 32, '#ff4d8d', 18);
-                openGameOverScreen();
-                return;
+            if (rocketFlightObstaclesLeft <= 0) {
+                const pad = 12;
+                if (
+                    player.x + pad < obs.x + obs.width - pad &&
+                    player.x + player.width - pad > obs.x + pad &&
+                    player.y + pad < obs.y + obs.height - pad &&
+                    player.y + player.height - pad > obs.y + pad
+                ) {
+                    playSound('bump');
+                    createParticles(player.x + 28, player.y + 32, '#ff4d8d', 18);
+                    openGameOverScreen();
+                    return;
+                }
             }
 
             if (obs.x < -80) {
@@ -1596,7 +1679,7 @@
 
         for (let i = collectibles.length - 1; i >= 0; i--) {
             const item = collectibles[i];
-            item.x -= gameSpeed * dt;
+            item.x -= effectiveSpeed * dt;
             item.bob += 0.1 * dt;
 
             const dist = Math.hypot(
@@ -1604,12 +1687,19 @@
                 (player.y + player.height / 2) - item.y
             );
 
-            if (dist < 46) {
-                score += 5;
-                scoreEl.textContent = score;
-                updateBestScoreDisplay();
-                playSound('star');
-                createParticles(item.x, item.y, '#ffd166', 10);
+            if (dist < 48) {
+                if (item.type === 'rocket') {
+                    score += 10;
+                    scoreEl.textContent = score;
+                    updateBestScoreDisplay();
+                    activateRocketFlight();
+                } else {
+                    score += 5;
+                    scoreEl.textContent = score;
+                    updateBestScoreDisplay();
+                    playSound('star');
+                    createParticles(item.x, item.y, '#ffd166', 10);
+                }
                 collectibles.splice(i, 1);
                 continue;
             }
@@ -2136,7 +2226,63 @@
         ctx.save();
         ctx.translate(item.x, floatY);
 
-        if (item.type === 'star') {
+        if (item.type === 'rocket') {
+            ctx.rotate(-0.25);
+
+            // Alev kuyruğu
+            ctx.fillStyle = '#ff595e';
+            ctx.beginPath();
+            ctx.moveTo(-14, -5);
+            ctx.lineTo(-27, 0);
+            ctx.lineTo(-14, 5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#ffbe0b';
+            ctx.beginPath();
+            ctx.moveTo(-14, -3);
+            ctx.lineTo(-22, 0);
+            ctx.lineTo(-14, 3);
+            ctx.closePath();
+            ctx.fill();
+
+            // Kanatçıklar
+            ctx.fillStyle = '#ff4d8d';
+            ctx.beginPath();
+            ctx.moveTo(-10, -7);
+            ctx.lineTo(-16, -15);
+            ctx.lineTo(-4, -7);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(-10, 7);
+            ctx.lineTo(-16, 15);
+            ctx.lineTo(-4, 7);
+            ctx.closePath();
+            ctx.fill();
+
+            // Gövde
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#553c9a';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 15, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Burun
+            ctx.fillStyle = '#ff4d8d';
+            ctx.beginPath();
+            ctx.arc(10, 0, 7, -Math.PI / 2, Math.PI / 2);
+            ctx.fill();
+
+            // Pencere
+            ctx.fillStyle = '#4cc9f0';
+            ctx.beginPath();
+            ctx.arc(1, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (item.type === 'star') {
             ctx.fillStyle = '#ffbe0b';
             ctx.strokeStyle = '#fb8500';
             ctx.lineWidth = 2.5;
@@ -2225,6 +2371,16 @@
         ctx.beginPath();
         ctx.ellipse(charCenterX, groundY + 4, 24, 7, 0, 0, Math.PI * 2);
         ctx.fill();
+
+        if (rocketFlightObstaclesLeft > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#ffbe0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(charCenterX, charCenterY, 38, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
 
         drawCharacter(ctx, charCenterX, charCenterY, selectedChar, player.bouncePhase, player.grounded, 1);
 
